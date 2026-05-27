@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AetherOS — Blossom Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --rose:#ff2d6b;--pink:#ff6eb4;--blush:#ffb3d1;--petal:#ffd6e7;
+  --red:#e8003d;--crimson:#c0003a;--white:#ffffff;
+  --c:var(--pink);--p:var(--rose);--accent:var(--red);
+  --bg:#180810;--glass:rgba(255,180,210,.07);
+  --b1:rgba(255,110,180,.12);--b2:rgba(255,45,107,.22);
+  --tx:rgba(255,230,240,.88);--dim:rgba(255,180,210,.45);
+  --r:10px;--r2:14px;--r3:20px;
+  --sh:0 16px 56px rgba(200,0,80,.25);
+  --dock-glass:rgba(255,255,255,.12);
+  --dock-border:rgba(255,255,255,.22);
+  --dock-blur:blur(40px) saturate(2);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"DM Sans",sans-serif;color:var(--tx);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:rgba(255,110,180,.25);border-radius:2px;}
+input,textarea,button,select{font-family:"DM Sans",sans-serif;color:var(--tx);}
+button{cursor:pointer;border:none;background:none;}
+#root{width:100vw;height:100vh;position:relative;overflow:hidden;}
+#particles{position:absolute;inset:0;z-index:0;pointer-events:none;}
+
+/* BOOT */
+#boot{position:absolute;inset:0;background:#0a0008;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.boot-ring{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,110,180,.12);border-top-color:var(--pink);animation:SPIN 1s linear infinite;}
+.boot-logo{font-family:"Playfair Display",serif;font-size:48px;font-weight:700;letter-spacing:6px;color:var(--pink);text-shadow:0 0 60px rgba(255,110,180,.6);margin-top:24px;}
+.boot-logo b{color:var(--rose);}
+.boot-sub{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:6px;color:rgba(255,110,180,.35);margin-top:4px;}
+.boot-track{width:260px;height:2px;background:rgba(255,255,255,.06);margin-top:32px;border-radius:2px;}
+.boot-fill{height:2px;width:0;background:linear-gradient(90deg,var(--rose),var(--pink));box-shadow:0 0 10px var(--pink);transition:width .08s;border-radius:2px;}
+.boot-msg{font-family:"JetBrains Mono",monospace;font-size:10px;color:rgba(255,110,180,.35);letter-spacing:2px;margin-top:14px;}
+
+/* LOCK */
+#lock{position:absolute;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s,transform .8s;}
+.lock-bg{position:absolute;inset:0;background:linear-gradient(160deg,rgba(180,0,60,.18) 0%,rgba(10,0,8,.98) 60%);backdrop-filter:blur(40px);}
+.lock-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;}
+.lock-time{font-family:"Playfair Display",serif;font-size:84px;font-weight:700;color:#fff;letter-spacing:2px;line-height:1;text-shadow:0 0 60px rgba(255,110,180,.3);}
+.lock-date{font-size:14px;font-weight:300;color:rgba(255,200,220,.45);letter-spacing:5px;margin-top:6px;}
+.lock-avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--pink));display:flex;align-items:center;justify-content:center;font-size:34px;margin-top:32px;box-shadow:0 0 40px rgba(255,45,107,.4);}
+.lock-pin-dots{display:flex;gap:12px;margin-top:20px;}
+.lock-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,110,180,.4);transition:all .2s;}
+.lock-dot.on{background:var(--pink);border-color:var(--pink);box-shadow:0 0 10px var(--pink);}
+.lock-hint{font-size:11px;color:rgba(255,180,210,.25);letter-spacing:3px;margin-top:24px;animation:FLOAT 2.5s ease-in-out infinite;}
+@keyframes FLOAT{0%,100%{opacity:.25;transform:translateY(0);}50%{opacity:.55;transform:translateY(-3px);}}
+
+/* DESKTOP */
+#desktop{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;}
+.wall{position:absolute;inset:0;transition:background 1.4s;}
+.grid-ol{position:absolute;inset:0;background-image:linear-gradient(rgba(255,110,180,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,110,180,.015) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+
+/* TOP BAR */
+#topbar{position:absolute;top:0;left:0;right:0;height:28px;background:rgba(18,4,10,.82);backdrop-filter:blur(28px) saturate(1.8);border-bottom:1px solid rgba(255,110,180,.08);display:flex;align-items:center;padding:0 14px;z-index:490;user-select:none;}
+.tb-logo{display:flex;align-items:center;gap:7px;font-family:"Playfair Display",serif;font-size:13px;font-weight:700;letter-spacing:1px;color:#fff;cursor:default;}
+.tb-logo-text{background:linear-gradient(90deg,var(--rose),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tb-menu{display:flex;align-items:center;gap:2px;margin-left:8px;}
+.tb-menu-item{padding:2px 10px;border-radius:5px;font-size:12px;color:rgba(255,200,215,.55);cursor:pointer;transition:all .12s;}
+.tb-menu-item:hover{background:rgba(255,110,180,.1);color:#fff;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+.tb-time{font-size:12px;font-weight:500;color:rgba(255,230,240,.88);letter-spacing:.3px;}
+.tb-date{font-size:10px;color:rgba(255,180,210,.42);margin-top:1px;letter-spacing:.3px;}
+
+/* DESK ICONS */
+#desk-icons{position:absolute;top:46px;left:16px;display:grid;grid-template-columns:repeat(2,78px);gap:7px;z-index:10;}
+.dsk-ic{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px;border-radius:var(--r);cursor:pointer;transition:background .2s;width:78px;}
+.dsk-ic:hover{background:rgba(255,110,180,.08);}
+.dsk-ic svg{width:48px;height:48px;border-radius:13px;display:block;filter:drop-shadow(0 4px 14px rgba(200,0,80,.4));}
+.dsk-ic-lbl{font-size:10px;color:rgba(255,220,235,.8);text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.6);line-height:1.2;}
+
+/* WIDGETS */
+.wgt{position:absolute;background:rgba(25,5,15,.78);backdrop-filter:blur(28px);border:1px solid var(--b1);border-radius:var(--r2);padding:15px;}
+.wgt-hdr{font-size:9px;letter-spacing:3px;color:rgba(255,110,180,.3);margin-bottom:10px;}
+.w-temp{font-family:"Playfair Display",serif;font-size:38px;font-weight:700;color:#fff;line-height:1;}
+.w-cond{font-size:12px;color:rgba(255,180,210,.5);margin-top:4px;}
+.w-loc{font-size:9px;letter-spacing:2px;color:rgba(255,110,180,.4);margin-top:2px;}
+.w-row{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--b1);}
+.wm-v{font-size:12px;font-weight:500;color:var(--tx);}
+.wm-l{font-size:9px;color:var(--dim);letter-spacing:1px;margin-top:2px;}
+.q-txt{font-size:12px;color:rgba(255,200,215,.52);line-height:1.9;font-style:italic;transition:opacity .4s;font-family:"Playfair Display",serif;}
+.q-by{font-size:10px;color:var(--pink);margin-top:8px;letter-spacing:1px;transition:opacity .4s;}
+
+/* WINDOWS */
+.win{position:absolute;display:flex;flex-direction:column;background:rgba(20,5,12,.97);backdrop-filter:blur(36px);border:1px solid var(--b1);border-radius:var(--r2);overflow:hidden;box-shadow:0 24px 80px rgba(180,0,60,.25);min-width:280px;min-height:160px;transition:box-shadow .2s;}
+.win.foc{border-color:rgba(255,110,180,.3);box-shadow:0 24px 80px rgba(180,0,60,.35),0 0 0 1px rgba(255,110,180,.08);}
+.win.anim{animation:WIN_IN .22s ease;}
+@keyframes WIN_IN{from{opacity:0;transform:scale(.93) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.wtb{height:38px;flex-shrink:0;background:rgba(255,110,180,.04);display:flex;align-items:center;padding:0 12px;gap:7px;cursor:move;border-bottom:1px solid rgba(255,110,180,.07);}
+.wbtn{width:12px;height:12px;border-radius:50%;cursor:pointer;flex-shrink:0;transition:opacity .15s;}
+.wbtn:hover{opacity:.75;}
+.wc{background:#ff5f57;}.wm{background:#febc2e;}.wx{background:#28c840;}
+.wtitle{flex:1;text-align:center;font-size:11px;color:rgba(255,180,210,.32);letter-spacing:1px;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wbody{flex:1;overflow:hidden;position:relative;}
+.wresize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:se-resize;z-index:5;}
+
+/* LIQUID GLASS DOCK */
+#dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:var(--dock-glass);backdrop-filter:var(--dock-blur);-webkit-backdrop-filter:var(--dock-blur);border:1px solid var(--dock-border);border-radius:calc(var(--r3) + 4px);padding:7px 14px;display:flex;align-items:center;gap:4px;z-index:500;box-shadow:0 8px 48px rgba(180,0,80,.22),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.06);}
+#dock::before{content:"";position:absolute;top:0;left:8px;right:8px;height:50%;border-radius:calc(var(--r3) + 4px) calc(var(--r3) + 4px) 50% 50%;background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 100%);pointer-events:none;}
+.dock-sep{width:1px;height:34px;background:rgba(255,255,255,.15);margin:0 5px;}
+.dock-icon{position:relative;width:46px;height:46px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s cubic-bezier(.34,1.56,.64,1),filter .15s;flex-shrink:0;}
+.dock-icon:hover{transform:translateY(-8px) scale(1.18);}
+.dock-icon.active::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--pink);box-shadow:0 0 7px var(--pink);}
+.dock-icon svg{width:42px;height:42px;border-radius:11px;display:block;filter:drop-shadow(0 3px 10px rgba(180,0,80,.4));}
+.dock-tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:rgba(20,5,12,.96);border:1px solid var(--b1);border-radius:8px;padding:4px 12px;font-size:11px;color:#fff;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;box-shadow:0 4px 16px rgba(0,0,0,.4);}
+.dock-icon:hover .dock-tip{opacity:1;}
+.start-btn{width:42px;height:42px;border-radius:var(--r);background:linear-gradient(135deg,rgba(255,45,107,.3),rgba(255,110,180,.25));border:1px solid rgba(255,110,180,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;color:#fff;font-size:18px;}
+.start-btn:hover{background:linear-gradient(135deg,rgba(255,45,107,.5),rgba(255,110,180,.45));transform:scale(1.05);}
+.tray-btn{width:33px;height:33px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:14px;color:var(--dim);}
+.tray-btn:hover{background:rgba(255,110,180,.1);color:#fff;}
+.tray-btn.active{color:var(--pink);}
+.tray-clock{font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,180,210,.75);letter-spacing:1px;white-space:nowrap;padding:0 6px;}
+
+/* LAUNCHER */
+#launcher{position:absolute;left:50%;bottom:74px;transform:translateX(-50%) translateY(10px);background:rgba(20,5,12,.97);backdrop-filter:blur(36px);border:1px solid var(--b1);border-radius:var(--r3);padding:22px;z-index:600;width:540px;opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.4,0,.2,1);}
+#launcher.open{opacity:1;pointer-events:all;transform:translateX(-50%) translateY(0);}
+.la-search{width:100%;background:rgba(255,110,180,.07);border:1px solid var(--b1);border-radius:var(--r);padding:11px 16px;font-size:14px;color:#fff;outline:none;letter-spacing:.3px;transition:border .2s;}
+.la-search:focus{border-color:rgba(255,110,180,.4);}
+.la-section{font-size:9px;letter-spacing:3px;color:var(--dim);margin:15px 0 9px;}
+.la-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;}
+.la-app{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:11px 4px;border-radius:var(--r);transition:background .15s;}
+.la-app:hover{background:rgba(255,110,180,.07);}
+.la-app svg{width:42px;height:42px;border-radius:11px;display:block;}
+.la-app span{font-size:10px;color:var(--dim);text-align:center;}
+
+/* SPOTLIGHT */
+#spotlight{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:560px;z-index:700;opacity:0;pointer-events:none;transition:all .2s;}
+#spotlight.open{opacity:1;pointer-events:all;}
+.spot-in{width:100%;background:rgba(20,5,12,.98);backdrop-filter:blur(36px);border:1px solid rgba(255,110,180,.35);border-radius:var(--r2);padding:15px 22px;font-size:16px;color:#fff;outline:none;box-shadow:0 24px 80px rgba(180,0,60,.4);}
+.spot-results{background:rgba(20,5,12,.98);border:1px solid var(--b1);border-radius:var(--r);margin-top:7px;overflow:hidden;display:none;}
+.spot-row{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;transition:background .12s;border-bottom:1px solid rgba(255,110,180,.05);}
+.spot-row:last-child{border-bottom:none;}
+.spot-row:hover{background:rgba(255,110,180,.07);}
+.spot-row svg{width:28px;height:28px;border-radius:8px;flex-shrink:0;}
+.spot-name{font-size:13px;color:#fff;}
+.spot-desc{font-size:11px;color:var(--dim);}
+
+/* NOTIFICATIONS */
+#notifs{position:absolute;right:14px;bottom:76px;display:flex;flex-direction:column;gap:8px;z-index:700;pointer-events:none;}
+.notif{background:rgba(22,5,14,.97);border:1px solid var(--b1);border-radius:var(--r2);padding:13px 15px;max-width:290px;animation:SLIDE_IN .3s ease;pointer-events:all;cursor:pointer;transition:opacity .3s,transform .3s;}
+@keyframes SLIDE_IN{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.nt-app{font-size:10px;letter-spacing:2px;color:var(--pink);margin-bottom:3px;}
+.nt-body{font-size:11px;color:rgba(255,200,215,.5);margin-top:2px;line-height:1.6;}
+
+/* CONTEXT MENU */
+#ctx{position:fixed;background:rgba(22,5,14,.99);backdrop-filter:blur(28px);border:1px solid var(--b1);border-radius:var(--r2);padding:6px;z-index:900;min-width:196px;box-shadow:0 16px 56px rgba(180,0,60,.35);display:none;}
+.ci{padding:8px 14px;font-size:12px;color:var(--tx);cursor:pointer;border-radius:8px;transition:background .12s;display:flex;align-items:center;gap:10px;}
+.ci:hover{background:rgba(255,110,180,.1);color:#fff;}
+.csep{height:1px;background:rgba(255,110,180,.08);margin:4px 0;}
+
+/* AI PANEL */
+#aipanel{position:absolute;right:0;top:0;bottom:68px;width:300px;background:rgba(16,3,10,.98);backdrop-filter:blur(28px);border-left:1px solid var(--b1);z-index:400;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+#aipanel.open{transform:translateX(0);}
+.ai-hdr{padding:15px 17px;border-bottom:1px solid rgba(255,110,180,.07);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.ai-led{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 9px var(--pink);animation:BLINK 1.5s ease-in-out infinite;}
+.ai-name{font-family:"Playfair Display",serif;font-size:13px;letter-spacing:1px;color:#fff;}
+.ai-sub{font-size:10px;color:var(--dim);}
+.ai-msgs{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px;}
+.ai-msg{padding:10px 13px;border-radius:11px;font-size:12px;line-height:1.75;max-width:92%;}
+.ai-bot{background:rgba(255,110,180,.07);border:1px solid rgba(255,110,180,.1);align-self:flex-start;}
+.ai-usr{background:rgba(255,45,107,.1);border:1px solid rgba(255,45,107,.18);align-self:flex-end;}
+.ai-row{padding:10px;border-top:1px solid rgba(255,110,180,.06);display:flex;gap:8px;flex-shrink:0;}
+.ai-in{flex:1;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:9px;padding:8px 12px;font-size:12px;color:#fff;outline:none;}
+.ai-in:focus{border-color:rgba(255,110,180,.35);}
+.ai-send{width:34px;height:34px;border-radius:9px;background:rgba(255,110,180,.15);border:1px solid rgba(255,110,180,.25);color:var(--pink);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ai-send:hover{background:rgba(255,110,180,.28);}
+@keyframes BLINK{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* TERMINAL */
+.term{background:#0d0008;height:100%;padding:14px;font-family:"JetBrains Mono",monospace;font-size:12.5px;color:#f0d0dc;overflow-y:auto;line-height:1.8;}
+.tl{white-space:pre-wrap;word-break:break-all;}
+.tp{color:var(--pink);}
+.terr{color:#ff5f57;}
+.t-dim{color:rgba(255,180,210,.32);}
+.term-wrap{display:flex;align-items:center;}
+.tinput{background:transparent;border:none;outline:none;color:#f0d0dc;font-family:"JetBrains Mono",monospace;font-size:12.5px;flex:1;min-width:0;caret-color:var(--pink);}
+
+/* NOTES */
+.notes-wrap{height:100%;display:flex;flex-direction:column;}
+.notes-tb{height:38px;background:rgba(255,110,180,.04);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 12px;gap:6px;flex-shrink:0;}
+.notes-tb span{font-size:9px;letter-spacing:2.5px;color:var(--dim);}
+.ntb-btn{background:rgba(255,110,180,.07);border:1px solid var(--b1);border-radius:5px;color:var(--dim);font-size:12px;padding:2px 9px;transition:all .15s;}
+.ntb-btn:hover{background:rgba(255,110,180,.14);color:#fff;}
+.notes-stats{margin-left:auto;font-size:10px;color:var(--dim);}
+.narea{flex:1;background:transparent;border:none;outline:none;color:rgba(255,230,240,.88);font-size:14px;padding:18px 22px;resize:none;line-height:1.95;user-select:text;-webkit-user-select:text;}
+
+/* CALCULATOR */
+.calc-wrap{height:100%;display:flex;flex-direction:column;padding:15px;gap:10px;}
+.calc-disp{background:rgba(255,110,180,.04);border-radius:var(--r2);padding:16px 18px;text-align:right;border:1px solid var(--b1);}
+.calc-expr{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--dim);min-height:20px;margin-bottom:4px;}
+.calc-res{font-family:"JetBrains Mono",monospace;font-size:36px;color:#fff;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;flex:1;}
+.cb{border-radius:var(--r);border:1px solid var(--b1);background:rgba(255,110,180,.05);color:rgba(255,220,235,.88);font-size:16px;cursor:pointer;transition:all .12s;}
+.cb:hover{background:rgba(255,110,180,.12);border-color:rgba(255,110,180,.2);}
+.cb:active{transform:scale(.93);}
+.cb.op{color:var(--blush);background:rgba(255,110,180,.08);}
+.cb.fn{color:var(--dim);background:rgba(255,110,180,.03);}
+.cb.eq{background:linear-gradient(135deg,var(--rose),var(--pink));border:none;color:#fff;font-weight:600;}
+
+/* MUSIC */
+.music-wrap{height:100%;display:flex;flex-direction:column;align-items:center;padding:22px 18px;gap:14px;overflow:hidden;}
+.music-cover{width:124px;height:124px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;flex-shrink:0;box-shadow:0 10px 48px rgba(180,0,60,.4);}
+.music-cover::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(255,110,180,.2);animation:SPIN 4s linear infinite;}
+.music-cover.spin{animation:SPIN 10s linear infinite;}
+.music-title{font-size:16px;font-weight:600;color:#fff;text-align:center;font-family:"Playfair Display",serif;}
+.music-artist{font-size:12px;color:var(--dim);}
+.music-viz{width:100%;height:38px;display:flex;align-items:center;justify-content:center;gap:3px;}
+.viz-bar{width:3px;border-radius:2px;background:linear-gradient(180deg,var(--rose),var(--pink));transform-origin:bottom;transition:height .15s;}
+.music-pbar{width:100%;height:3px;background:rgba(255,110,180,.1);border-radius:2px;cursor:pointer;}
+.music-pfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--rose),var(--pink));transition:width .4s;}
+.music-times{width:100%;display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--dim);}
+.music-ctrls{display:flex;gap:16px;align-items:center;}
+.mctrl{width:40px;height:40px;border-radius:50%;background:rgba(255,110,180,.07);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s;}
+.mctrl.main{width:52px;height:52px;background:linear-gradient(135deg,var(--rose),var(--pink));border:none;font-size:20px;box-shadow:0 5px 24px rgba(255,45,107,.4);}
+.mctrl:hover{transform:scale(1.09);}
+.music-list{width:100%;flex:1;overflow-y:auto;}
+.mtrack{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);cursor:pointer;transition:background .15s;}
+.mtrack:hover{background:rgba(255,110,180,.06);}
+.mtrack.act{background:rgba(255,45,107,.08);}
+.mtrack-name{font-size:12px;font-weight:500;}
+.mtrack-art{font-size:10px;color:var(--dim);}
+.mtrack-dur{font-size:10px;color:var(--dim);font-family:"JetBrains Mono",monospace;}
+
+/* FILES */
+.files-wrap{height:100%;display:grid;grid-template-rows:38px 1fr;}
+.files-tb{background:rgba(255,110,180,.03);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 12px;gap:8px;}
+.files-nav-btn{background:rgba(255,110,180,.07);border:1px solid var(--b1);border-radius:6px;color:var(--dim);font-size:13px;width:27px;height:27px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.files-nav-btn:hover{background:rgba(255,110,180,.14);color:#fff;}
+.files-body{display:grid;grid-template-columns:162px 1fr;overflow:hidden;}
+.files-side{border-right:1px solid var(--b1);padding:9px;overflow-y:auto;}
+.fside-sec{font-size:9px;letter-spacing:2.5px;color:rgba(255,110,180,.22);padding:10px 8px 4px;}
+.fside-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--dim);transition:all .12s;}
+.fside-item:hover,.fside-item.act{background:rgba(255,110,180,.08);color:#fff;}
+.fmain{padding:13px;overflow-y:auto;}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;}
+.fcard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 6px;border-radius:var(--r);cursor:pointer;transition:all .15s;}
+.fcard:hover{background:rgba(255,110,180,.08);}
+.fcard-icon{font-size:32px;line-height:1;}
+.fcard-name{font-size:10px;color:var(--dim);text-align:center;line-height:1.3;word-break:break-all;}
+.fcard-dir{color:var(--pink);}
+
+/* GALLERY */
+.gallery-wrap{height:100%;display:flex;flex-direction:column;}
+.gallery-tb{height:46px;background:rgba(255,110,180,.03);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;}
+.gtab{padding:5px 14px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--b1);color:var(--dim);transition:all .15s;}
+.gtab.act{background:rgba(255,110,180,.12);border-color:rgba(255,110,180,.35);color:var(--pink);}
+.gallery-count{margin-left:auto;font-size:10px;color:var(--dim);}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:2px;flex:1;overflow-y:auto;padding:2px;}
+.gcard{position:relative;aspect-ratio:1;cursor:pointer;overflow:hidden;}
+.gcard:hover .gov{opacity:1;}
+.gcard-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;transition:transform .3s;}
+.gcard:hover .gcard-inner{transform:scale(1.07);}
+.gov{position:absolute;inset:0;background:rgba(180,0,60,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:22px;}
+#lightbox{position:fixed;inset:0;background:rgba(10,0,6,.94);z-index:1800;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+#lightbox.open{display:flex;}
+.lb-img{max-width:80%;max-height:70vh;border-radius:var(--r2);font-size:100px;display:flex;align-items:center;justify-content:center;}
+.lb-caption{color:rgba(255,200,220,.6);font-size:14px;font-family:"Playfair Display",serif;font-style:italic;}
+.lb-close{position:absolute;top:22px;right:26px;font-size:28px;color:rgba(255,180,210,.5);cursor:pointer;transition:color .15s;}
+.lb-close:hover{color:#fff;}
+
+/* CODE EDITOR */
+.code-wrap{height:100%;display:flex;flex-direction:column;}
+.code-tb{height:38px;background:rgba(255,110,180,.03);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 12px;gap:6px;flex-shrink:0;overflow-x:auto;}
+.ctab{padding:4px 14px;border-radius:7px;font-size:11px;color:var(--dim);cursor:pointer;background:rgba(255,110,180,.03);border:1px solid var(--b1);font-family:"JetBrains Mono",monospace;white-space:nowrap;transition:all .15s;}
+.ctab.act{background:rgba(255,110,180,.1);border-color:rgba(255,110,180,.3);color:var(--pink);}
+.code-status{margin-left:auto;font-size:10px;color:var(--dim);font-family:"JetBrains Mono",monospace;white-space:nowrap;}
+.code-body{display:grid;grid-template-columns:42px 1fr;flex:1;overflow:hidden;}
+.code-lines{background:rgba(255,110,180,.025);padding:12px 8px;text-align:right;border-right:1px solid var(--b1);overflow:hidden;user-select:none;}
+.code-ln{font-family:"JetBrains Mono",monospace;font-size:12px;color:rgba(255,110,180,.2);line-height:1.85;}
+.code-area{background:transparent;border:none;outline:none;color:rgba(255,220,235,.84);font-family:"JetBrains Mono",monospace;font-size:12px;padding:12px;resize:none;width:100%;line-height:1.85;tab-size:2;user-select:text;-webkit-user-select:text;caret-color:var(--pink);}
+
+/* MONITOR */
+.mon-wrap{height:100%;padding:15px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
+.mon-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mon-card{background:rgba(255,110,180,.025);border:1px solid var(--b1);border-radius:var(--r2);padding:13px;}
+.mon-lbl{font-size:9px;letter-spacing:2.5px;color:rgba(255,110,180,.28);margin-bottom:6px;}
+.mon-val{font-family:"JetBrains Mono",monospace;font-size:27px;font-weight:400;color:var(--pink);}
+.mon-canvas{width:100%;height:50px;border-radius:6px;display:block;margin-top:6px;}
+.mon-bar-track{height:4px;background:rgba(255,110,180,.07);border-radius:2px;margin-top:9px;}
+.mon-bar-fill{height:100%;border-radius:2px;transition:width .8s;}
+.proc-tbl{width:100%;border-collapse:collapse;font-size:11px;}
+.proc-tbl th{font-size:9px;letter-spacing:2px;color:rgba(255,110,180,.28);text-align:left;padding:5px 0;border-bottom:1px solid var(--b1);font-weight:500;}
+.proc-tbl td{padding:5px 0;border-bottom:1px solid rgba(255,110,180,.04);color:var(--dim);font-family:"JetBrains Mono",monospace;}
+.proc-tbl .run{color:var(--pink);}
+.proc-tbl .slp{color:rgba(255,180,210,.4);}
+
+/* SETTINGS */
+.sett-wrap{height:100%;display:grid;grid-template-columns:175px 1fr;}
+.sett-nav{border-right:1px solid var(--b1);padding:10px;}
+.snav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--dim);transition:all .12s;}
+.snav-item:hover,.snav-item.act{background:rgba(255,110,180,.08);color:#fff;}
+.snav-icon{width:20px;text-align:center;font-size:14px;}
+.sett-body{padding:20px;overflow-y:auto;}
+.sett-section{font-size:9px;letter-spacing:2.5px;color:rgba(255,110,180,.22);margin:18px 0 10px;}
+.sett-section:first-child{margin-top:0;}
+.sett-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,110,180,.05);}
+.srow-left{flex:1;}
+.srow-lbl{font-size:13px;color:var(--tx);}
+.srow-sub{font-size:11px;color:rgba(255,180,210,.28);margin-top:2px;}
+.tog{width:44px;height:23px;border-radius:12px;background:rgba(255,110,180,.12);position:relative;cursor:pointer;transition:background .25s;flex-shrink:0;}
+.tog.on{background:var(--pink);}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.tog.on::after{transform:translateX(21px);}
+.theme-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px;}
+.theme-card{border-radius:var(--r2);padding:10px 12px;cursor:pointer;border:2px solid transparent;transition:border .15s,transform .15s;position:relative;overflow:hidden;}
+.theme-card:hover{transform:scale(1.03);}
+.theme-card.sel{border-color:rgba(255,255,255,.7);}
+.theme-card-name{font-size:10px;font-weight:600;color:#fff;letter-spacing:.5px;}
+.theme-card-sub{font-size:9px;color:rgba(255,255,255,.5);margin-top:2px;}
+.dial-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;}
+.dial{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,rgba(255,45,107,.2),rgba(255,110,180,.15));border:2px solid rgba(255,110,180,.3);position:relative;cursor:pointer;user-select:none;}
+.dial-needle{position:absolute;top:8px;left:50%;width:2px;height:28px;background:var(--pink);transform-origin:bottom center;border-radius:2px;box-shadow:0 0 6px var(--pink);}
+.dial-val{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--pink);text-align:center;}
+.dial-lbl{font-size:10px;color:var(--dim);text-align:center;}
+
+/* BROWSER */
+.brow-wrap{height:100%;display:flex;flex-direction:column;}
+.brow-bar{height:44px;background:rgba(255,110,180,.03);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;}
+.brow-navbtn{background:rgba(255,110,180,.07);border:1px solid var(--b1);border-radius:6px;color:var(--dim);font-size:14px;width:29px;height:29px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.brow-navbtn:hover{background:rgba(255,110,180,.14);color:#fff;}
+.brow-url{flex:1;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:var(--r);padding:5px 14px;font-size:12px;font-family:"JetBrains Mono",monospace;color:rgba(255,180,210,.65);outline:none;transition:all .15s;}
+.brow-url:focus{border-color:rgba(255,110,180,.35);color:#fff;}
+.bshort{background:rgba(255,110,180,.04);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;}
+.bshort:hover{background:rgba(255,110,180,.08);border-color:rgba(255,110,180,.15);}
+.bshort-icon{font-size:24px;}
+.bshort-name{font-size:12px;font-weight:500;color:var(--tx);}
+.bshort-url{font-size:10px;color:var(--dim);}
+
+/* CALENDAR */
+.cal-wrap{height:100%;display:flex;flex-direction:column;}
+.cal-tb{height:50px;background:rgba(255,110,180,.03);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+.cal-month-label{font-family:"Playfair Display",serif;font-size:15px;color:#fff;letter-spacing:2px;flex:1;text-align:center;}
+.cal-nav{width:32px;height:32px;border-radius:9px;background:rgba(255,110,180,.07);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--dim);transition:all .15s;}
+.cal-nav:hover{background:rgba(255,110,180,.14);color:#fff;}
+.cal-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:4px;}
+.cal-dh-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;}
+.cal-dh{text-align:center;font-size:10px;letter-spacing:1px;color:rgba(255,110,180,.32);padding:4px 0;}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-cell{aspect-ratio:1;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .12s;}
+.cal-cell:hover{background:rgba(255,110,180,.08);}
+.cal-cell.today{background:var(--rose);color:#fff;font-weight:600;}
+.cal-cell.other-month{opacity:.22;}
+.cal-day-num{font-size:13px;}
+
+/* PROFILE / DBMMS */
+.profile-wrap{height:100%;display:flex;flex-direction:column;}
+.profile-hero{background:linear-gradient(160deg,rgba(180,0,60,.2),rgba(255,110,180,.08));padding:22px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--b1);flex-shrink:0;}
+.profile-avatar-ring{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--pink));display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;flex-shrink:0;box-shadow:0 0 28px rgba(255,45,107,.35);}
+.profile-info{flex:1;}
+.profile-name{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:#fff;}
+.profile-status{font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:.5px;}
+.profile-tabs{display:flex;border-bottom:1px solid var(--b1);flex-shrink:0;}
+.ptab{padding:10px 18px;font-size:12px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.ptab:hover{color:rgba(255,220,235,.75);}
+.ptab.act{color:var(--pink);border-bottom-color:var(--pink);}
+.profile-body{flex:1;overflow-y:auto;padding:18px;}
+.profile-input{width:100%;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:var(--r);padding:9px 14px;font-size:13px;color:#fff;outline:none;margin-bottom:10px;transition:border .2s;}
+.profile-input:focus{border-color:rgba(255,110,180,.4);}
+.profile-textarea{width:100%;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:var(--r);padding:10px 14px;font-size:13px;color:#fff;outline:none;resize:none;height:100px;line-height:1.7;transition:border .2s;}
+.profile-textarea:focus{border-color:rgba(255,110,180,.4);}
+.profile-btn{padding:9px 20px;background:linear-gradient(135deg,var(--rose),var(--pink));border:none;border-radius:var(--r);color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s;}
+.profile-btn:hover{opacity:.88;}
+.post-card{background:rgba(255,110,180,.04);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:10px;}
+.post-meta{font-size:10px;color:var(--dim);margin-bottom:6px;}
+.post-text{font-size:13px;color:var(--tx);line-height:1.75;}
+.post-img{max-width:100%;border-radius:var(--r);margin-top:10px;border:1px solid var(--b1);}
+.cloud-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;font-size:10px;background:rgba(255,45,107,.1);border:1px solid rgba(255,45,107,.2);color:var(--pink);}
+.ds-tab{padding:0 16px;height:38px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--dim);font-size:12px;cursor:pointer;transition:all .15s;letter-spacing:.5px;white-space:nowrap;flex-shrink:0;}
+.ds-tab:hover{color:rgba(255,220,235,.75);}
+.ds-tab.active{color:var(--pink);border-bottom-color:var(--pink);}
+@keyframes SPIN{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<div id="root">
+<canvas id="particles"></canvas>
+<div id="boot">
+  <div class="boot-ring"></div>
+  <div class="boot-logo">AETHER<b>OS</b></div>
+  <div class="boot-sub">BLOSSOM EDITION &nbsp;&#xB7;&nbsp; v4.0</div>
+  <div class="boot-track"><div class="boot-fill" id="bfill"></div></div>
+  <div class="boot-msg" id="bmsg">Blooming kernel...</div>
+</div>
+<div id="lock">
+  <div class="lock-bg"></div>
+  <div class="lock-inner">
+    <div class="lock-time" id="lockTime">00:00</div>
+    <div class="lock-date" id="lockDate">&#8212;</div>
+    <div class="lock-avatar">&#127800;</div>
+    <div class="lock-pin-dots" id="lockDots">
+      <div class="lock-dot" id="ld0"></div><div class="lock-dot" id="ld1"></div>
+      <div class="lock-dot" id="ld2"></div><div class="lock-dot" id="ld3"></div>
+    </div>
+    <div class="lock-hint">CLICK ANYWHERE &nbsp;&#xB7;&nbsp; PIN: 1234</div>
+  </div>
+</div>
+<div id="desktop">
+  <div id="topbar">
+    <div class="tb-logo">
+      <svg viewBox="0 0 18 18" fill="none" width="18" height="18"><circle cx="9" cy="9" r="8.5" stroke="url(#tbl0)" stroke-width="1"/><circle cx="9" cy="9" r="5" fill="url(#tbl1)"/><circle cx="9" cy="9" r="2" fill="rgba(255,255,255,.9)"/><defs><linearGradient id="tbl0" x1="0" y1="0" x2="18" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#e8003d"/><stop offset="1" stop-color="#ff6eb4"/></linearGradient><linearGradient id="tbl1" x1="0" y1="0" x2="18" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#c0003a"/><stop offset="1" stop-color="#ff2d6b"/></linearGradient></defs></svg>
+      <span class="tb-logo-text">AetherOS</span>
+    </div>
+    <div class="tb-menu">
+      <div class="tb-menu-item" onclick="toggleLauncher()">Apps</div>
+      <div class="tb-menu-item" onclick="App.open('files')">Files</div>
+      <div class="tb-menu-item" onclick="App.open('profile')">Profile</div>
+      <div class="tb-menu-item" onclick="App.open('settings')">Settings</div>
+    </div>
+    <div class="tb-right">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;color:rgba(255,180,210,.55);cursor:pointer;" onclick="toggleAI()">&#10033;</span>
+        <span style="font-size:13px;color:rgba(255,180,210,.55);">&#9679;</span>
+        <span style="font-size:13px;color:rgba(255,180,210,.55);">&#9726;</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;line-height:1;">
+        <div class="tb-time" id="tbTime">00:00</div>
+        <div class="tb-date" id="tbDate">Mon 1 Jan</div>
+      </div>
+    </div>
+  </div>
+  <div class="wall" id="wall"></div>
+  <div class="grid-ol"></div>
+  <div id="desk-icons">
+    <div class="dsk-ic" ondblclick="App.open('dualsoul')"><svg viewBox="0 0 48 48"><defs><linearGradient id="ig0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8003d"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ig0)"/><circle cx="17" cy="24" r="8" fill="rgba(255,255,255,.2)"/><circle cx="31" cy="24" r="8" fill="rgba(255,255,255,.15)"/><circle cx="24" cy="24" r="5" fill="rgba(255,255,255,.4)"/></svg><div class="dsk-ic-lbl">DualSoul</div></div>
+    <div class="dsk-ic" ondblclick="App.open('profile')"><svg viewBox="0 0 48 48"><defs><linearGradient id="igp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c0003a"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#igp)"/><circle cx="24" cy="18" r="7" fill="rgba(255,255,255,.85)"/><path d="M10 40 Q10 30 24 30 Q38 30 38 40" fill="rgba(255,255,255,.7)"/></svg><div class="dsk-ic-lbl">Profile</div></div>
+    <div class="dsk-ic" ondblclick="App.open('terminal')"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#16000d"/><rect x="3" y="3" width="42" height="42" rx="11" fill="#16000d" stroke="rgba(255,110,180,.2)" stroke-width="1"/><text x="9" y="28" fill="#ff6eb4" font-family="monospace" font-size="14" font-weight="bold">&gt;_</text></svg><div class="dsk-ic-lbl">Terminal</div></div>
+    <div class="dsk-ic" ondblclick="App.open('files')"><svg viewBox="0 0 48 48"><defs><linearGradient id="ig1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2d6b"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ig1)"/><path d="M9 17 Q9 15 11 15 L20 15 L22 18 L39 18 Q40 18 40 20 L40 34 Q40 35 39 35 L11 35 Q9 35 9 34 Z" fill="rgba(255,255,255,.9)"/></svg><div class="dsk-ic-lbl">Files</div></div>
+    <div class="dsk-ic" ondblclick="App.open('gallery')"><svg viewBox="0 0 48 48"><defs><linearGradient id="ig2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8003d"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ig2)"/><rect x="8" y="10" width="32" height="28" rx="4" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/><circle cx="34" cy="16" r="3" fill="rgba(255,240,0,.9)"/><path d="M8 30 L19 21 L27 27 L33 23 L40 29 L40 36 Q40 38 38 38 L10 38 Q8 38 8 36 Z" fill="rgba(255,255,255,.8)"/></svg><div class="dsk-ic-lbl">Gallery</div></div>
+    <div class="dsk-ic" ondblclick="App.open('music')"><svg viewBox="0 0 48 48"><defs><linearGradient id="ig3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c0003a"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ig3)"/><path d="M32 12 L32 30" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/><path d="M32 12 L20 16 L20 33" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="19" cy="33" r="4.5" fill="rgba(255,255,255,.88)"/><circle cx="31" cy="30" r="4.5" fill="rgba(255,255,255,.88)"/></svg><div class="dsk-ic-lbl">Music</div></div>
+    <div class="dsk-ic" ondblclick="App.open('notes')"><svg viewBox="0 0 48 48"><defs><linearGradient id="ig4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6eb4"/><stop offset="100%" stop-color="#ffd6e7"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#ig4)"/><rect x="10" y="8" width="28" height="32" rx="3" fill="rgba(255,255,255,.92)"/><line x1="15" y1="18" x2="33" y2="18" stroke="#e8003d" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="24" x2="33" y2="24" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linecap="round"/><line x1="15" y1="30" x2="25" y2="30" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linecap="round"/></svg><div class="dsk-ic-lbl">Notes</div></div>
+    <div class="dsk-ic" ondblclick="App.open('settings')"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#200816"/><path d="M24 16 A8 8 0 1 1 24 32 A8 8 0 0 1 24 16 Z" stroke="rgba(255,110,180,.65)" stroke-width="2" fill="rgba(255,110,180,.1)"/><circle cx="24" cy="24" r="3" fill="rgba(255,110,180,.85)"/><path d="M24 8 L24 14 M24 34 L24 40 M8 24 L14 24 M34 24 L40 24 M12 12 L16.2 16.2 M31.8 31.8 L36 36 M36 12 L31.8 16.2 M16.2 31.8 L12 36" stroke="rgba(255,110,180,.5)" stroke-width="2" stroke-linecap="round"/></svg><div class="dsk-ic-lbl">Settings</div></div>
+  </div>
+  <!-- Widgets -->
+  <div class="wgt" id="widget-weather" style="right:16px;top:38px;width:185px;">
+    <div class="wgt-hdr">WEATHER</div>
+    <div class="w-temp">28&#xB0;C</div>
+    <div class="w-cond">&#127800; Partly Cloudy</div>
+    <div class="w-loc">MUMBAI &#xB7; IN</div>
+    <div class="w-row">
+      <div><div class="wm-v">72%</div><div class="wm-l">HUMIDITY</div></div>
+      <div><div class="wm-v">14</div><div class="wm-l">KM/H</div></div>
+      <div><div class="wm-v">31&#xB0;</div><div class="wm-l">HIGH</div></div>
+    </div>
+  </div>
+  <div class="wgt" id="widget-quote" style="right:16px;top:225px;width:215px;">
+    <div class="wgt-hdr">THOUGHT</div>
+    <div class="q-txt" id="qt">&#8220;She is clothed in strength and dignity, and she laughs without fear of the future.&#8221;</div>
+    <div class="q-by" id="qa">&#8212; Proverbs 31:25</div>
+  </div>
+  <div id="windows"></div>
+  <div id="ctx"></div>
+  <div id="notifs"></div>
+  <div id="lightbox">
+    <div class="lb-close" onclick="closeLightbox()">&#xD7;</div>
+    <div id="lb-img" class="lb-img"></div>
+    <div id="lb-cap" class="lb-caption"></div>
+  </div>
+  <div id="spotlight">
+    <input class="spot-in" id="spotIn" placeholder="&#128269;  Search AetherOS..." oninput="spotSearch(this.value)" onkeydown="if(event.key==='Escape')toggleSpot()">
+    <div class="spot-results" id="spotRes"></div>
+  </div>
+  <div id="launcher">
+    <input class="la-search" placeholder="Search apps..." oninput="filterLauncher(this.value)">
+    <div class="la-section">ALL APPS</div>
+    <div class="la-grid" id="laGrid"></div>
+  </div>
+  <div id="aipanel">
+    <div class="ai-hdr">
+      <div class="ai-led"></div>
+      <div><div class="ai-name">Blossom AI</div><div class="ai-sub">Personal Assistant</div></div>
+      <button style="margin-left:auto;color:var(--dim);font-size:16px;" onclick="toggleAI()">&#10005;</button>
+    </div>
+    <div class="ai-msgs" id="aimsgs">
+      <div class="ai-msg ai-bot">Hello gorgeous! &#10024; I&#x27;m Blossom, your AI inside AetherOS. Ask me anything!</div>
+      <div class="ai-msg ai-bot">Try: "open notes" &#xB7; "change theme" &#xB7; "open profile"</div>
+    </div>
+    <div class="ai-row">
+      <input class="ai-in" id="aiin" placeholder="Ask Blossom..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()">&#8593;</button>
+    </div>
+  </div>
+  <!-- LIQUID GLASS DOCK -->
+  <div id="dock">
+    <div style="display:flex;align-items:center;gap:4px;margin-right:4px;">
+      <div class="start-btn" onclick="toggleLauncher()" title="Apps">&#127800;</div>
+    </div>
+    <div class="dock-sep"></div>
+    <div class="dock-icon" id="di-dualsoul" onclick="App.open('dualsoul')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8003d"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d0)"/><circle cx="15" cy="21" r="7" fill="rgba(255,255,255,.2)"/><circle cx="27" cy="21" r="7" fill="rgba(255,255,255,.15)"/><circle cx="21" cy="21" r="5" fill="rgba(255,255,255,.4)"/></svg><div class="dock-tip">DualSoul</div></div>
+    <div class="dock-icon" id="di-profile" onclick="App.open('profile')"><svg viewBox="0 0 42 42"><defs><linearGradient id="dpr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c0003a"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#dpr)"/><circle cx="21" cy="16" r="6" fill="rgba(255,255,255,.85)"/><path d="M8 36 Q8 26 21 26 Q34 26 34 36" fill="rgba(255,255,255,.7)"/></svg><div class="dock-tip">Profile</div></div>
+    <div class="dock-icon" id="di-terminal" onclick="App.open('terminal')"><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="11" fill="#16000d"/><text x="7" y="25" fill="#ff6eb4" font-family="monospace" font-size="13" font-weight="bold">&gt;_</text></svg><div class="dock-tip">Terminal</div></div>
+    <div class="dock-icon" id="di-files" onclick="App.open('files')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2d6b"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d1)"/><path d="M7 14 Q7 12 9 12 L17 12 L19 15 L35 15 Q36 15 36 17 L36 31 Q36 32 35 32 L9 32 Q7 32 7 31 Z" fill="rgba(255,255,255,.9)"/></svg><div class="dock-tip">Files</div></div>
+    <div class="dock-icon" id="di-music" onclick="App.open('music')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c0003a"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d2)"/><path d="M28 10 L28 26" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/><path d="M28 10 L17 13 L17 29" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="29" r="4" fill="rgba(255,255,255,.9)"/><circle cx="27" cy="26" r="4" fill="rgba(255,255,255,.9)"/></svg><div class="dock-tip">Music</div></div>
+    <div class="dock-icon" id="di-gallery" onclick="App.open('gallery')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8003d"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d3)"/><rect x="6" y="8" width="30" height="26" rx="4" fill="rgba(255,255,255,.15)" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><circle cx="30" cy="13" r="2.5" fill="rgba(255,240,0,.9)"/><path d="M6 26 L15 18 L23 24 L28 20 L36 26 L36 32 Q36 34 34 34 L8 34 Q6 34 6 32 Z" fill="rgba(255,255,255,.78)"/></svg><div class="dock-tip">Gallery</div></div>
+    <div class="dock-icon" id="di-notes" onclick="App.open('notes')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6eb4"/><stop offset="100%" stop-color="#ffd6e7"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d4)"/><rect x="8" y="6" width="26" height="30" rx="3" fill="rgba(255,255,255,.92)"/><line x1="13" y1="14" x2="29" y2="14" stroke="#e8003d" stroke-width="2" stroke-linecap="round"/><line x1="13" y1="20" x2="29" y2="20" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="26" x2="22" y2="26" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linecap="round"/></svg><div class="dock-tip">Notes</div></div>
+    <div class="dock-icon" id="di-calc" onclick="App.open('calc')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c0003a"/><stop offset="100%" stop-color="#ff2d6b"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d5)"/><rect x="7" y="6" width="28" height="30" rx="4" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)" stroke-width="1"/><rect x="9" y="9" width="24" height="9" rx="2" fill="rgba(255,255,255,.8)"/><circle cx="13" cy="24" r="2" fill="rgba(255,255,255,.7)"/><circle cx="21" cy="24" r="2" fill="rgba(255,255,255,.7)"/><circle cx="29" cy="24" r="2" fill="rgba(255,255,255,.7)"/><circle cx="13" cy="31" r="2" fill="rgba(255,255,255,.7)"/><circle cx="21" cy="31" r="2" fill="rgba(255,255,255,.7)"/><rect x="25" y="28" width="7" height="5" rx="2" fill="rgba(255,230,200,.9)"/></svg><div class="dock-tip">Calculator</div></div>
+    <div class="dock-icon" id="di-browser" onclick="App.open('browser')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8003d"/><stop offset="100%" stop-color="#ff6eb4"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d7)"/><circle cx="21" cy="21" r="13" stroke="rgba(255,255,255,.85)" stroke-width="1.5" fill="none"/><ellipse cx="21" cy="21" rx="5.5" ry="13" stroke="rgba(255,255,255,.5)" stroke-width="1.2" fill="none"/><line x1="8" y1="16" x2="34" y2="16" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/><line x1="8" y1="26" x2="34" y2="26" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/></svg><div class="dock-tip">Browser</div></div>
+    <div class="dock-icon" id="di-monitor" onclick="App.open('monitor')"><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="11" fill="#1e0014"/><rect x="6" y="7" width="30" height="20" rx="3" fill="rgba(255,110,180,.1)" stroke="rgba(255,110,180,.3)" stroke-width="1"/><polyline points="8,23 13,16 18,19 23,13 28,17 34,14" stroke="#ff6eb4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="8" y="31" width="26" height="3" rx="1.5" fill="rgba(255,110,180,.4)"/><rect x="17" y="27" width="8" height="4" fill="rgba(255,110,180,.3)"/></svg><div class="dock-tip">Monitor</div></div>
+    <div class="dock-icon" id="di-calendar" onclick="App.open('calendar')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2d6b"/><stop offset="100%" stop-color="#ffb3d1"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d9)"/><rect x="7" y="11" width="28" height="23" rx="4" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width="1"/><rect x="7" y="11" width="28" height="10" rx="4" fill="rgba(255,255,255,.9)"/><line x1="14" y1="8" x2="14" y2="14" stroke="rgba(0,0,0,.4)" stroke-width="2" stroke-linecap="round"/><line x1="28" y1="8" x2="28" y2="14" stroke="rgba(0,0,0,.4)" stroke-width="2" stroke-linecap="round"/><text x="21" y="18" text-anchor="middle" fill="#e8003d" font-size="7" font-weight="700" font-family="DM Sans,sans-serif">MAY</text><text x="21" y="28" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="8" font-family="DM Sans,sans-serif">27</text></svg><div class="dock-tip">Calendar</div></div>
+    <div class="dock-icon" id="di-code" onclick="App.open('code')"><svg viewBox="0 0 42 42"><defs><linearGradient id="d6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b0030"/><stop offset="100%" stop-color="#ff2d6b"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#d6)"/><path d="M14 15 L8 21 L14 27" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M28 15 L34 21 L28 27" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="23" y1="11" x2="21" y2="31" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/></svg><div class="dock-tip">Code</div></div>
+    <div class="dock-icon" id="di-settings" onclick="App.open('settings')"><svg viewBox="0 0 42 42"><rect width="42" height="42" rx="11" fill="#200816"/><path d="M21 14 A7 7 0 1 1 21 28 A7 7 0 0 1 21 14 Z" stroke="rgba(255,110,180,.6)" stroke-width="1.8" fill="rgba(255,110,180,.1)"/><circle cx="21" cy="21" r="2.5" fill="rgba(255,110,180,.85)"/><path d="M21 8 L21 12 M21 30 L21 34 M8 21 L12 21 M30 21 L34 21 M11.5 11.5 L14.3 14.3 M27.7 27.7 L30.5 30.5 M30.5 11.5 L27.7 14.3 M14.3 27.7 L11.5 30.5" stroke="rgba(255,110,180,.5)" stroke-width="1.8" stroke-linecap="round"/></svg><div class="dock-tip">Settings</div></div>
+    <div class="dock-sep"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:4px;">
+      <button class="tray-btn" id="tb-spot" onclick="toggleSpot()" title="Search (Ctrl+K)">&#128269;</button>
+      <button class="tray-btn" id="tb-ai" onclick="toggleAI()" title="Blossom AI">&#127800;</button>
+      <div class="tray-clock" id="trayClock">--:--</div>
+    </div>
+  </div>
+</div><!-- /desktop -->
+</div><!-- /root -->
+<script>
+const $ = id => document.getElementById(id);
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONS3=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+/* ═══ DBMMS ═══ */
+const DBMMS=(()=>{
+  const LK='aetherosdb_v4';
+  function load(){try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch{return{}}}
+  function save(db){localStorage.setItem(LK,JSON.stringify(db))}
+  function getSession(){return JSON.parse(localStorage.getItem('aether-session')||'null')}
+  function setSession(u){localStorage.setItem('aether-session',JSON.stringify(u))}
+  function createUser(username,password,displayName){
+    const db=load();if(!db.users)db.users={};
+    const uid='user_'+Date.now();
+    db.users[uid]={uid,username:username.toLowerCase(),displayName,passwordHash:btoa(password+'_salt'),avatar:'🌸',bio:'',createdAt:new Date().toISOString(),posts:[]};
+    save(db);syncToCloud('users',uid,db.users[uid]);return db.users[uid];
+  }
+  function loginUser(username,password){
+    const db=load();if(!db.users)return null;
+    const hash=btoa(password+'_salt');
+    const user=Object.values(db.users).find(u=>u.username===username.toLowerCase()&&u.passwordHash===hash);
+    if(user){setSession(user);return user;}return null;
+  }
+  function getUser(uid){const db=load();return(db.users||{})[uid]||null}
+  function updateUser(uid,fields){
+    const db=load();if(!db.users||!db.users[uid])return;
+    Object.assign(db.users[uid],fields);save(db);
+    syncToCloud('users',uid,db.users[uid]);
+    const s=getSession();if(s&&s.uid===uid)setSession(db.users[uid]);
+    return db.users[uid];
+  }
+  function addPost(uid,content,imageBase64=null){
+    const db=load();if(!db.posts)db.posts={};
+    const pid='post_'+Date.now();
+    const post={pid,uid,content,imageBase64,createdAt:new Date().toISOString(),synced:false};
+    db.posts[pid]=post;
+    if(!db.users[uid].posts)db.users[uid].posts=[];
+    db.users[uid].posts.unshift(pid);save(db);
+    syncToCloud('posts',pid,post);return post;
+  }
+  function getUserPosts(uid){
+    const db=load();if(!db.posts||!db.users||!db.users[uid])return[];
+    return(db.users[uid].posts||[]).map(pid=>db.posts[pid]).filter(Boolean).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  }
+  function deletePost(uid,pid){
+    const db=load();if(!db.posts||!db.posts[pid])return;
+    delete db.posts[pid];
+    if(db.users[uid])db.users[uid].posts=(db.users[uid].posts||[]).filter(p=>p!==pid);
+    save(db);
+  }
+  async function syncToCloud(table,id,data){
+    const ep=localStorage.getItem('aether-cloud-url');if(!ep)return{ok:false};
+    try{
+      const r=await fetch(ep+'/sync',{method:'POST',headers:{'Content-Type':'application/json','X-AetherOS-Client':'4.0'},body:JSON.stringify({table,id,data,timestamp:Date.now()})});
+      if(r.ok){const db=load();if(db[table]&&db[table][id])db[table][id].synced=true;save(db);return{ok:true};}
+    }catch(e){}
+    return{ok:false};
+  }
+  async function fetchFromCloud(uid){
+    const ep=localStorage.getItem('aether-cloud-url');if(!ep)return null;
+    try{
+      const r=await fetch(ep+'/user/'+uid,{headers:{'X-AetherOS-Client':'4.0'}});
+      if(r.ok){const d=await r.json();const db=load();if(!db.users)db.users={};if(!db.posts)db.posts={};db.users[uid]=d.user;(d.posts||[]).forEach(p=>{db.posts[p.pid]=p;});save(db);return d;}
+    }catch(e){}return null;
+  }
+  return{load,save,getSession,setSession,createUser,loginUser,getUser,updateUser,addPost,getUserPosts,deletePost,syncToCloud,fetchFromCloud};
+})();
+
+/* ═══ PARTICLES ═══ */
+(()=>{
+  const cv=$('particles'),cx=cv.getContext('2d');
+  const sz=()=>{cv.width=innerWidth;cv.height=innerHeight};sz();addEventListener('resize',sz);
+  const pts=Array.from({length:55},()=>({x:Math.random()*2000,y:Math.random()*1000,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,r:Math.random()*1.4+.3,a:Math.random()*.5+.1}));
+  (function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(255,110,180,${p.a*.28})`;cx.fill();});
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<80){cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);cx.strokeStyle=`rgba(255,45,107,${.055*(1-d/80)})`;cx.lineWidth=.5;cx.stroke();}}
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ═══ THEMES ═══ */
+const THEMES={
+  blossom:{name:'🌸 Blossom',sub:'Pink · White · Red',bg:'#180810',c:'#ff6eb4',p:'#ff2d6b',accent:'#e8003d',glass:'rgba(255,180,210,.07)',b1:'rgba(255,110,180,.12)',walls:['radial-gradient(ellipse at 20% 50%,rgba(200,0,60,.18) 0%,transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(255,110,180,.12) 0%,transparent 50%),#180810','radial-gradient(ellipse at 75% 35%,rgba(255,45,107,.15) 0%,transparent 55%),radial-gradient(ellipse at 25% 80%,rgba(200,0,60,.1) 0%,transparent 50%),#140610','radial-gradient(ellipse at 50% 25%,rgba(255,110,180,.2) 0%,transparent 60%),#1c0812','radial-gradient(ellipse at 30% 70%,rgba(232,0,61,.12) 0%,transparent 50%),#160610']},
+  midnight:{name:'🌙 Midnight Rose',sub:'Deep red · Dark',bg:'#08000a',c:'#e8003d',p:'#8b0030',accent:'#ff6eb4',glass:'rgba(232,0,61,.07)',b1:'rgba(232,0,61,.14)',walls:['radial-gradient(ellipse at 30% 60%,rgba(140,0,50,.22) 0%,transparent 55%),#08000a','radial-gradient(ellipse at 70% 40%,rgba(200,0,60,.18) 0%,transparent 55%),#0a0006','radial-gradient(ellipse at 50% 30%,rgba(232,0,61,.15) 0%,transparent 60%),#06000a','radial-gradient(ellipse at 20% 80%,rgba(140,0,50,.2) 0%,transparent 50%),#08000e']},
+  cherry:{name:'🍒 Cherry Blossom',sub:'Pastel · Soft',bg:'#1a0a10',c:'#ffb3d1',p:'#ff6eb4',accent:'#ff2d6b',glass:'rgba(255,179,209,.08)',b1:'rgba(255,179,209,.14)',walls:['radial-gradient(ellipse at 40% 40%,rgba(255,110,180,.14) 0%,transparent 55%),#1a0a10','radial-gradient(ellipse at 60% 50%,rgba(255,179,209,.12) 0%,transparent 55%),#18080e','radial-gradient(ellipse at 20% 30%,rgba(255,110,180,.16) 0%,transparent 55%),#1c0c12','radial-gradient(ellipse at 80% 80%,rgba(255,45,107,.1) 0%,transparent 50%),#160810']},
+  pearl:{name:'🤍 Pearl',sub:'White · Rose Gold',bg:'#f8f0f4',c:'#c0003a',p:'#ff2d6b',accent:'#8b0030',glass:'rgba(192,0,58,.06)',b1:'rgba(192,0,58,.12)',walls:['radial-gradient(ellipse at 30% 40%,rgba(255,110,180,.12) 0%,transparent 55%),#f8f0f4','radial-gradient(ellipse at 70% 60%,rgba(192,0,58,.08) 0%,transparent 50%),#faf2f6','radial-gradient(ellipse at 50% 20%,rgba(255,45,107,.1) 0%,transparent 55%),#f6eef2','radial-gradient(ellipse at 80% 80%,rgba(255,110,180,.08) 0%,transparent 50%),#f8f0f4']},
+  velvet:{name:'🥀 Velvet',sub:'Crimson · Dark',bg:'#0e0006',c:'#ff2d6b',p:'#c0003a',accent:'#ffb3d1',glass:'rgba(255,45,107,.07)',b1:'rgba(192,0,58,.16)',walls:['radial-gradient(ellipse at 25% 55%,rgba(192,0,58,.22) 0%,transparent 55%),radial-gradient(ellipse at 75% 20%,rgba(255,45,107,.12) 0%,transparent 50%),#0e0006','radial-gradient(ellipse at 65% 35%,rgba(200,0,60,.18) 0%,transparent 55%),#0c0004','radial-gradient(ellipse at 50% 70%,rgba(255,45,107,.15) 0%,transparent 60%),#100008','radial-gradient(ellipse at 15% 25%,rgba(192,0,58,.2) 0%,transparent 50%),#0e0006']},
+};
+let currentTheme=localStorage.getItem('aether-theme')||'blossom',wallIdx=parseInt(localStorage.getItem('aether-wall-idx')||'0');
+
+function applyTheme(name){
+  const t=THEMES[name]||THEMES.blossom;currentTheme=name;localStorage.setItem('aether-theme',name);
+  document.documentElement.style.setProperty('--c',t.c);
+  document.documentElement.style.setProperty('--p',t.p);
+  document.documentElement.style.setProperty('--accent',t.accent);
+  document.documentElement.style.setProperty('--bg',t.bg);
+  document.documentElement.style.setProperty('--glass',t.glass);
+  document.documentElement.style.setProperty('--b1',t.b1);
+  if(name==='pearl'){document.documentElement.style.setProperty('--tx','rgba(40,0,15,.88)');document.documentElement.style.setProperty('--dim','rgba(192,0,58,.55)');document.body.style.background='#f8f0f4';}
+  else{document.documentElement.style.setProperty('--tx','rgba(255,230,240,.88)');document.documentElement.style.setProperty('--dim','rgba(255,180,210,.45)');document.body.style.background='#000';}
+  setWall(wallIdx);
+}
+function setWall(i){
+  wallIdx=i;localStorage.setItem('aether-wall-idx',i);
+  const t=THEMES[currentTheme]||THEMES.blossom,wall=$('wall');
+  const cw=localStorage.getItem('aether-wall-custom');
+  if(cw){wall.style.background='#000';wall.style.backgroundImage=`url("${cw}")`;wall.style.backgroundSize='cover';wall.style.backgroundPosition='center';}
+  else{wall.style.backgroundImage='';wall.style.background=t.walls[i%(t.walls.length)];}
+}
+
+/* ═══ CLOCK ═══ */
+function tick(){
+  const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');
+  const ts=h+':'+m;
+  [$('lockTime'),$('trayClock'),$('tbTime')].forEach(el=>{if(el)el.textContent=ts;});
+  const ld=$('lockDate');if(ld)ld.textContent=DAYS[n.getDay()]+' \xb7 '+n.getDate()+' '+MONS3[n.getMonth()]+' '+n.getFullYear();
+  const td=$('tbDate');if(td){const dN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];td.textContent=dN[n.getDay()]+' '+n.getDate()+' '+mN[n.getMonth()];}
+}
+tick();setInterval(tick,1000);
+
+/* ═══ QUOTES ═══ */
+const QS=[
+  ['\u201cShe is clothed in strength and dignity, and she laughs without fear of the future.\u201d','\u2014 Proverbs 31:25'],
+  ['\u201cYou are enough. A thousand times enough.\u201d','\u2014 Atticus'],
+  ['\u201cShe remembered who she was and the game changed.\u201d','\u2014 Lalah Delia'],
+  ['\u201cBloom where you are planted.\u201d','\u2014 Unknown'],
+  ['\u201cShe is a wildflower \u2014 beautiful in unexpected places.\u201d','\u2014 Unknown'],
+];
+let qi=0;
+setInterval(()=>{
+  qi=(qi+1)%QS.length;
+  const qt=$('qt'),qa=$('qa');
+  if(qt){qt.style.opacity='0';setTimeout(()=>{qt.textContent=QS[qi][0];qt.style.opacity='1';},400);}
+  if(qa){qa.style.opacity='0';setTimeout(()=>{qa.textContent=QS[qi][1];qa.style.opacity='1';},450);}
+},9000);
+if($('qt'))$('qt').style.transition='opacity .4s';
+if($('qa'))$('qa').style.transition='opacity .4s';
+
+/* ═══ BOOT ═══ */
+(()=>{
+  const msgs=['Blooming kernel...','Loading DualSoul cores...','Mounting virtual filesystem...','Calibrating display...','Syncing DBMMS cloud...','AetherOS Blossom ready. \u273f'];
+  let p=0,mi=0;
+  const iv=setInterval(()=>{
+    p=Math.min(100,p+Math.random()*7+3);
+    $('bfill').style.width=p+'%';
+    if(mi<msgs.length&&p>mi*(100/msgs.length)){$('bmsg').textContent=msgs[mi];mi++;}
+    if(p>=100){clearInterval(iv);setTimeout(()=>{const b=$('boot');b.style.opacity='0';b.style.transition='opacity .8s';setTimeout(()=>b.style.display='none',800);},500);}
+  },100);
+})();
+
+/* ═══ LOCK ═══ */
+let pin='',unlocked=false;
+function doUnlock(){
+  if(unlocked)return;unlocked=true;
+  document.removeEventListener('click',onLockClick);
+  const l=$('lock');l.style.opacity='0';l.style.transform='scale(1.04)';l.style.transition='all .8s';
+  setTimeout(()=>{l.style.display='none';$('desktop').style.display='block';notif('AetherOS','\ud83c\udf38 Welcome back! System online.',3500);},800);
+}
+function onLockClick(){doUnlock();}
+function onLockKey(e){
+  if(unlocked)return;
+  if(e.key>='0'&&e.key<='9'&&pin.length<4){
+    pin+=e.key;
+    for(let i=0;i<4;i++){const d=$('ld'+i);if(d)d.classList.toggle('on',i<pin.length);}
+    if(pin.length===4){pin==='1234'?setTimeout(doUnlock,200):(pin='',setTimeout(()=>{for(let i=0;i<4;i++){const d=$('ld'+i);if(d)d.classList.remove('on');}},300));}
+  }
+}
+document.addEventListener('keydown',onLockKey);
+document.addEventListener('click',onLockClick);
+
+/* ═══ NOTIFICATIONS ═══ */
+function notif(app,body,dur=4000){
+  const el=document.createElement('div');el.className='notif';
+  el.innerHTML=`<div class="nt-app">${app}</div><div class="nt-body">${body}</div>`;
+  $('notifs').appendChild(el);
+  el.onclick=()=>{el.style.opacity='0';el.style.transform='translateX(30px)';setTimeout(()=>el.remove(),300);};
+  setTimeout(()=>{if(el.parentNode){el.style.opacity='0';el.style.transform='translateX(30px)';setTimeout(()=>el.remove(),300);}},dur);
+}
+
+/* ═══ WINDOW MANAGER ═══ */
+const WINS={};let WZ=100,DRAG=null,RSZ=null;
+const APP_META={
+  dualsoul:{title:'DualSoul \u2014 Digital Identity',w:760,h:520},
+  profile:{title:'My Profile \u2014 Cloud Sync Active',w:620,h:520},
+  terminal:{title:'Terminal',w:630,h:410},
+  files:{title:'File Explorer',w:630,h:430},
+  notes:{title:'Notes',w:530,h:410},
+  music:{title:'Music Player',w:370,h:490},
+  calc:{title:'Calculator',w:305,h:490},
+  monitor:{title:'System Monitor',w:590,h:450},
+  settings:{title:'Settings',w:600,h:460},
+  browser:{title:'AetherBrowser',w:670,h:470},
+  gallery:{title:'Gallery',w:630,h:450},
+  code:{title:'Code Editor',w:690,h:470},
+  calendar:{title:'Calendar',w:530,h:470},
+};
+const App={
+  open(id){
+    if(WINS[id]){App.focus(id);return;}
+    const m=APP_META[id];if(!m)return;
+    const el=document.createElement('div');
+    el.className='win anim';el.id='w-'+id;
+    const n=Object.keys(WINS).length;
+    el.style.cssText=`width:${m.w}px;height:${m.h}px;left:${Math.min(80+n*28,460)}px;top:${Math.min(40+n*28,200)}px;z-index:${++WZ};`;
+    el.innerHTML=`<div class="wtb" onmousedown="winDrag(event,'${id}')"><div class="wbtn wc" onclick="App.close('${id}')"></div><div class="wbtn wm" onclick="App.min('${id}')"></div><div class="wbtn wx" onclick="App.max('${id}')"></div><div class="wtitle">${m.title}</div></div><div class="wbody" id="wb-${id}"></div><div class="wresize" onmousedown="winRsz(event,'${id}')"></div>`;
+    $('windows').appendChild(el);WINS[id]={el,m,maxed:false};App.focus(id);
+    const wb=$('wb-'+id);if(wb)wb.innerHTML=buildApp(id);
+    const di=$('di-'+id);if(di)di.classList.add('active');
+    if(id==='monitor')MonApp.start();
+    if(id==='terminal')setTimeout(()=>{const t=$('termInput');if(t)t.focus();},80);
+  },
+  close(id){
+    const w=WINS[id];if(!w)return;
+    w.el.style.opacity='0';w.el.style.transform='scale(.95)';w.el.style.transition='all .18s';
+    setTimeout(()=>{w.el.remove();delete WINS[id];const di=$('di-'+id);if(di)di.classList.remove('active');},200);
+    if(id==='monitor')MonApp.stop();if(id==='music')MusicApp.stop();
+  },
+  min(id){const w=WINS[id];if(!w)return;w.el.style.display=w.el.style.display==='none'?'flex':'none';},
+  max(id){
+    const w=WINS[id];if(!w)return;
+    if(!w.maxed){w._s={l:w.el.style.left,t:w.el.style.top,wi:w.el.style.width,hi:w.el.style.height};Object.assign(w.el.style,{left:'0',top:'0',width:'100%',height:'calc(100% - 68px)',borderRadius:'0'});w.maxed=true;}
+    else{const s=w._s;Object.assign(w.el.style,{left:s.l,top:s.t,width:s.wi,height:s.hi,borderRadius:'14px'});w.maxed=false;}
+  },
+  focus(id){const w=WINS[id];if(!w)return;Object.values(WINS).forEach(x=>x.el.classList.remove('foc'));w.el.style.zIndex=++WZ;w.el.classList.add('foc');w.el.style.display='flex';}
+};
+function winDrag(e,id){e.preventDefault();const w=WINS[id];if(!w||w.maxed)return;App.focus(id);DRAG={id,ox:e.clientX-w.el.offsetLeft,oy:e.clientY-w.el.offsetTop};}
+function winRsz(e,id){e.preventDefault();e.stopPropagation();RSZ={id};}
+document.addEventListener('mousemove',e=>{
+  if(DRAG){const w=WINS[DRAG.id];if(!w)return;w.el.style.left=(e.clientX-DRAG.ox)+'px';w.el.style.top=Math.max(28,e.clientY-DRAG.oy)+'px';}
+  if(RSZ){const w=WINS[RSZ.id];if(!w)return;w.el.style.width=Math.max(280,e.clientX-w.el.offsetLeft)+'px';w.el.style.height=Math.max(160,e.clientY-w.el.offsetTop)+'px';}
+});
+document.addEventListener('mouseup',()=>{DRAG=null;RSZ=null;});
+document.addEventListener('mousedown',e=>{const we=e.target.closest('.win');if(we)App.focus(we.id.replace('w-',''));});
+
+/* ═══ CONTEXT MENU ═══ */
+function hideCtx(){const c=$('ctx');if(c)c.style.display='none';}
+document.addEventListener('contextmenu',e=>{
+  if(e.target.closest('.win')||e.target.closest('#dock'))return;e.preventDefault();
+  const c=$('ctx');
+  c.style.cssText='display:block;left:'+Math.min(e.clientX,innerWidth-200)+'px;top:'+Math.min(e.clientY,innerHeight-200)+'px;';
+  c.innerHTML='<div class="ci" onclick="App.open(\'profile\');hideCtx()">\ud83c\udf38\xa0 My Profile</div><div class="ci" onclick="App.open(\'dualsoul\');hideCtx()">\u2726\xa0 DualSoul</div><div class="ci" onclick="App.open(\'terminal\');hideCtx()">\u2328\xa0 Terminal</div><div class="csep"></div><div class="ci" onclick="setWall((wallIdx+1)%4);hideCtx()">\ud83d\uddbc\xa0 Change Wallpaper</div><div class="ci" onclick="App.open(\'settings\');hideCtx()">\u2699\xa0 Settings</div><div class="csep"></div><div class="ci" onclick="notif(\'Desktop\',\'Refreshed. \ud83c\udf38\',1500);hideCtx()">&#8635;\xa0 Refresh</div>';
+  setTimeout(()=>document.addEventListener('click',hideCtx,{once:true}),0);
+});
+
+/* ═══ LAUNCHER ═══ */
+const ALLAPS=[
+  {id:'dualsoul',n:'DualSoul',g:['#e8003d','#ff6eb4'],s:'\u2726'},
+  {id:'profile',n:'Profile',g:['#c0003a','#ffb3d1'],s:'\ud83c\udf38'},
+  {id:'terminal',n:'Terminal',g:['#16000d','#1e000f'],s:'>_'},
+  {id:'files',n:'Files',g:['#ff2d6b','#ffb3d1'],s:'\ud83d\udcc1'},
+  {id:'music',n:'Music',g:['#c0003a','#ff6eb4'],s:'\u266a'},
+  {id:'gallery',n:'Gallery',g:['#e8003d','#ffb3d1'],s:'\ud83d\uddbc'},
+  {id:'notes',n:'Notes',g:['#ff6eb4','#ffd6e7'],s:'\u270f'},
+  {id:'calc',n:'Calc',g:['#c0003a','#ff2d6b'],s:'\u25a6'},
+  {id:'code',n:'Code',g:['#8b0030','#ff2d6b'],s:'</>'},
+  {id:'browser',n:'Browser',g:['#e8003d','#ff6eb4'],s:'\u25ce'},
+  {id:'monitor',n:'Monitor',g:['#1e0014','#1e0014'],s:'\u25b2'},
+  {id:'calendar',n:'Calendar',g:['#ff2d6b','#ffb3d1'],s:'\ud83d\udcc5'},
+  {id:'settings',n:'Settings',g:['#200816','#200816'],s:'\u2699'},
+];
+let launchOpen=false;
+function buildLauncher(q=''){
+  const g=$('laGrid');if(!g)return;
+  const list=q?ALLAPS.filter(a=>a.n.toLowerCase().includes(q.toLowerCase())):ALLAPS;
+  g.innerHTML=list.map(a=>`<div class="la-app" onclick="App.open('${a.id}');toggleLauncher()"><svg viewBox="0 0 42 42" width="42" height="42" style="border-radius:11px;"><defs><linearGradient id="lag${a.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${a.g[0]}"/><stop offset="100%" stop-color="${a.g[1]}"/></linearGradient></defs><rect width="42" height="42" rx="11" fill="url(#lag${a.id})"/><text x="21" y="27" text-anchor="middle" fill="rgba(255,255,255,.88)" font-size="16">${a.s}</text></svg><span>${a.n}</span></div>`).join('');
+}
+function toggleLauncher(){launchOpen=!launchOpen;const l=$('launcher');l.classList.toggle('open',launchOpen);if(launchOpen)buildLauncher();}
+function filterLauncher(q){buildLauncher(q);}
+document.addEventListener('click',e=>{if(launchOpen&&!e.target.closest('#launcher')&&!e.target.closest('.start-btn'))toggleLauncher();});
+
+/* ═══ SPOTLIGHT ═══ */
+let spotOpen=false;
+function toggleSpot(){spotOpen=!spotOpen;$('spotlight').classList.toggle('open',spotOpen);if(spotOpen)setTimeout(()=>{$('spotIn').value='';$('spotIn').focus();spotSearch('');},40);}
+function spotSearch(q){
+  const r=$('spotRes');if(!r)return;
+  const list=q?ALLAPS.filter(a=>a.n.toLowerCase().includes(q.toLowerCase())):ALLAPS;
+  if(!list.length){r.style.display='none';return;}
+  r.style.display='block';
+  r.innerHTML=list.slice(0,6).map(a=>`<div class="spot-row" onclick="App.open('${a.id}');toggleSpot()"><svg viewBox="0 0 28 28" width="28" height="28" style="border-radius:8px;flex-shrink:0;"><rect width="28" height="28" rx="8" fill="url(#lag${a.id})"/><text x="14" y="19" text-anchor="middle" fill="rgba(255,255,255,.88)" font-size="13">${a.s}</text></svg><div><div class="spot-name">${a.n}</div><div class="spot-desc">Application</div></div></div>`).join('');
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();if(unlocked)toggleSpot();}if(e.key==='Escape'&&spotOpen)toggleSpot();});
+
+/* ═══ AI ═══ */
+const AI_R={'profile':'Your profile syncs across devices via DBMMS! Open Profile to post updates and images.','theme':'Open Settings \u2192 Themes to pick Blossom, Midnight Rose, Cherry Blossom, Pearl, or Velvet!','cloud':'Configure your cloud server in Settings \u2192 Cloud. Posts sync automatically on login.','hello':'Hello lovely! \u2728 AetherOS Blossom is online. What would you like to do?','terminal':'The terminal is your shell. Try ls, neofetch, whoami...','music':'Your music player has 5 ambient tracks. Open it from the dock!','help':'I can open apps, change themes, answer questions, or keep you company. \ud83c\udf38','default':'Hmm... try asking me to open an app, check your profile, or change the theme!'};
+let aiOpen=false;
+function toggleAI(){aiOpen=!aiOpen;$('aipanel').classList.toggle('open',aiOpen);$('tb-ai').classList.toggle('active',aiOpen);}
+function sendAI(){
+  const inp=$('aiin'),msgs=$('aimsgs');if(!inp||!msgs)return;
+  const txt=inp.value.trim();if(!txt)return;inp.value='';
+  const um=document.createElement('div');um.className='ai-msg ai-usr';um.textContent=txt;msgs.appendChild(um);
+  if(txt.toLowerCase().includes('open '))App.open(txt.toLowerCase().replace('open ','').trim());
+  setTimeout(()=>{const key=Object.keys(AI_R).find(k=>txt.toLowerCase().includes(k))||'default';const am=document.createElement('div');am.className='ai-msg ai-bot';am.textContent=AI_R[key];msgs.appendChild(am);msgs.scrollTop=msgs.scrollHeight;},600);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+</script><script>
+/* ═══ APP BUILDER ═══ */
+function buildApp(id){
+  switch(id){
+    case 'dualsoul':return buildDS();
+    case 'profile':return buildProfile();
+    case 'terminal':return buildTerm();
+    case 'notes':return buildNotes();
+    case 'calc':return buildCalc();
+    case 'music':return MusicApp.build();
+    case 'files':return buildFiles();
+    case 'monitor':return MonApp.build();
+    case 'settings':return buildSett();
+    case 'browser':return buildBrow();
+    case 'gallery':return buildGallery();
+    case 'code':return buildCode();
+    case 'calendar':return buildCal();
+    default:return `<div style="padding:20px;color:var(--dim);">Loading ${id}...</div>`;
+  }
+}
+
+/* ═══ PROFILE / DBMMS ═══ */
+let profileTab='posts';
+function buildProfile(){const s=DBMMS.getSession();return s?buildProfileMain(s):buildProfileAuth();}
+function buildProfileAuth(){
+  return `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px;">
+    <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#fff;text-align:center;">Welcome to<br><span style="color:var(--pink);">Your Profile</span></div>
+    <div style="font-size:13px;color:var(--dim);text-align:center;line-height:1.7;">Sign in to sync your posts, images, and profile<br>across all your devices via cloud.</div>
+    <div style="width:100%;max-width:320px;margin-top:8px;">
+      <div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">USERNAME</div>
+      <input id="auth-user" class="profile-input" placeholder="your_username">
+      <div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;margin-top:4px;">PASSWORD</div>
+      <input id="auth-pass" class="profile-input" type="password" placeholder="..." onkeydown="if(event.key==='Enter')profileLogin()">
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="profile-btn" style="flex:1;" onclick="profileLogin()">Sign In</button>
+        <button class="profile-btn" style="flex:1;background:rgba(255,110,180,.12);border:1px solid var(--b1);color:var(--pink);" onclick="profileRegister()">Create Account</button>
+      </div>
+      <div id="auth-msg" style="font-size:11px;color:var(--pink);text-align:center;margin-top:8px;min-height:16px;"></div>
+    </div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:4px;">\u2601 Data syncs via HTTPS. Configure in Settings \u2192 Cloud.</div>
+  </div>`;
+}
+function profileLogin(){
+  const u=($('auth-user')||{}).value||'',p=($('auth-pass')||{}).value||'',msg=$('auth-msg');
+  if(!u||!p){if(msg)msg.textContent='Please fill in all fields.';return;}
+  const user=DBMMS.loginUser(u,p);
+  if(user){
+    if(msg)msg.textContent='';
+    notif('Profile',`Welcome back, ${user.displayName}! \ud83c\udf38`,3000);
+    DBMMS.fetchFromCloud(user.uid).then(d=>{if(d)notif('Cloud','\u2601 Profile synced from cloud.',2500);});
+    const wb=$('wb-profile');if(wb)wb.innerHTML=buildProfileMain(user);
+  }else{if(msg)msg.textContent='Invalid username or password.';}
+}
+function profileRegister(){
+  const u=($('auth-user')||{}).value||'',p=($('auth-pass')||{}).value||'',msg=$('auth-msg');
+  if(!u||!p){if(msg)msg.textContent='Please fill all fields.';return;}
+  if(p.length<6){if(msg)msg.textContent='Password must be 6+ chars.';return;}
+  const db=DBMMS.load();
+  if(Object.values(db.users||{}).some(usr=>usr.username===u.toLowerCase())){if(msg)msg.textContent='Username taken.';return;}
+  const user=DBMMS.createUser(u,p,u);DBMMS.setSession(user);
+  notif('Profile',`Account created! Welcome, ${user.displayName}! \ud83c\udf38`,3500);
+  const wb=$('wb-profile');if(wb)wb.innerHTML=buildProfileMain(user);
+}
+function buildProfileMain(user){
+  const posts=DBMMS.getUserPosts(user.uid);
+  const cloudUrl=localStorage.getItem('aether-cloud-url')||'';
+  return `<div class="profile-wrap">
+    <div class="profile-hero">
+      <div class="profile-avatar-ring"><span id="profile-av" style="font-size:32px;">${user.avatar||'\ud83c\udf38'}</span></div>
+      <div class="profile-info">
+        <div class="profile-name">${user.displayName}</div>
+        <div class="profile-status">@${user.username} \xb7 <span class="cloud-badge">${cloudUrl?'\u2601 Cloud Active':'\ud83d\udcbe Local Only'}</span></div>
+        <div style="font-size:11px;color:var(--dim);margin-top:4px;">${user.bio||'Add a bio in Edit Profile \u2192'}</div>
+      </div>
+      <button class="profile-btn" style="font-size:11px;padding:6px 14px;align-self:flex-start;" onclick="profileLogout()">Sign Out</button>
+    </div>
+    <div class="profile-tabs">
+      <div class="ptab ${profileTab==='posts'?'act':''}" onclick="switchProfileTab('posts')">Posts</div>
+      <div class="ptab ${profileTab==='images'?'act':''}" onclick="switchProfileTab('images')">Images</div>
+      <div class="ptab ${profileTab==='edit'?'act':''}" onclick="switchProfileTab('edit')">Edit Profile</div>
+    </div>
+    <div class="profile-body" id="profile-tab-body">${buildProfileTab(user,posts)}</div>
+  </div>`;
+}
+function buildProfileTab(user,posts){
+  if(profileTab==='posts')return `<div style="margin-bottom:12px;"><textarea class="profile-textarea" id="post-text" placeholder="What's on your mind? \ud83c\udf38" style="margin-bottom:8px;"></textarea><div style="display:flex;align-items:center;gap:10px;"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--dim);">\ud83d\udcce Attach image<input type="file" accept="image/*" style="display:none;" id="post-img-input" onchange="previewPostImg(this)"></label><div id="post-img-preview" style="display:none;font-size:11px;color:var(--pink);">Image ready \u2713</div><button class="profile-btn" style="margin-left:auto;" onclick="submitPost()">Post \ud83c\udf38</button></div></div><div id="posts-list">${posts.length===0?'<div style="text-align:center;padding:30px;color:var(--dim);font-size:13px;">No posts yet. Share something! \ud83c\udf38</div>':''}${posts.map(p=>`<div class="post-card" id="pc-${p.pid}"><div class="post-meta">${new Date(p.createdAt).toLocaleString()} ${p.synced?'\xb7 \u2601 Synced':'\xb7 \ud83d\udcbe Local'}</div><div class="post-text">${p.content.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</div>${p.imageBase64?`<img src="${p.imageBase64}" class="post-img" style="max-height:200px;object-fit:cover;">`:''}<div style="margin-top:8px;text-align:right;"><button onclick="deletePost('${user.uid}','${p.pid}')" style="font-size:10px;color:rgba(255,80,80,.5);background:none;border:none;cursor:pointer;">\ud83d\uddd1 Delete</button></div></div>`).join('')}</div>`;
+  if(profileTab==='images'){const imgs=posts.filter(p=>p.imageBase64);return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;">${imgs.length===0?'<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--dim);">No images yet. \ud83c\udf38</div>':''}${imgs.map(p=>`<div style="aspect-ratio:1;border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid var(--b1);"><img src="${p.imageBase64}" style="width:100%;height:100%;object-fit:cover;"></div>`).join('')}</div>`;}
+  if(profileTab==='edit')return `<div style="max-width:400px;"><div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">DISPLAY NAME</div><input class="profile-input" id="edit-dname" value="${user.displayName}" placeholder="Your name"><div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">BIO</div><textarea class="profile-textarea" id="edit-bio" placeholder="Tell the world...">${user.bio||''}</textarea><div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">AVATAR</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">${['\ud83c\udf38','\ud83c\udf3a','\ud83c\udf39','\ud83c\udf37','\ud83d\udc90','\ud83e\uddb8','\u2728','\ud83c\udfa0','\ud83d\udc96','\ud83c\udf19','\u2b50','\ud83c\udf52'].map(e=>`<div onclick="selectAvatar('${e}')" style="font-size:22px;cursor:pointer;padding:6px;border-radius:8px;border:2px solid ${user.avatar===e?'var(--pink)':'transparent'};transition:border .15s;" id="av-opt-${e}">${e}</div>`).join('')}</div><div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;">CLOUD SERVER URL</div><input class="profile-input" id="edit-cloud" value="${localStorage.getItem('aether-cloud-url')||''}" placeholder="https://your-server.com/api"><div style="font-size:11px;color:var(--dim);margin-bottom:10px;">Your HTTPS server should accept POST /sync and GET /user/:uid for cross-device sync.</div><button class="profile-btn" onclick="saveProfileEdit()">Save Changes</button></div>`;
+  return '';
+}
+let pendingPostImg=null;
+function previewPostImg(input){const file=input.files[0];if(!file)return;const r=new FileReader();r.onload=e=>{pendingPostImg=e.target.result;const p=$('post-img-preview');if(p)p.style.display='block';};r.readAsDataURL(file);}
+function submitPost(){
+  const sess=DBMMS.getSession();if(!sess)return;
+  const ta=$('post-text');if(!ta)return;
+  const content=ta.value.trim();if(!content&&!pendingPostImg)return;
+  const post=DBMMS.addPost(sess.uid,content||'(image)',pendingPostImg);
+  ta.value='';pendingPostImg=null;const p=$('post-img-preview');if(p)p.style.display='none';
+  notif('Profile','Post published! \u2601 Syncing...',2500);
+  DBMMS.syncToCloud('posts',post.pid,post).then(r=>{if(r.ok)notif('Cloud','\u2601 Post synced to cloud.',2000);});
+  const ptb=$('profile-tab-body');if(ptb)ptb.innerHTML=buildProfileTab(DBMMS.getUser(sess.uid),DBMMS.getUserPosts(sess.uid));
+}
+function deletePost(uid,pid){
+  DBMMS.deletePost(uid,pid);
+  const pc=$('pc-'+pid);if(pc){pc.style.opacity='0';pc.style.transition='opacity .3s';setTimeout(()=>pc.remove(),300);}
+}
+function switchProfileTab(tab){
+  profileTab=tab;const sess=DBMMS.getSession();if(!sess)return;
+  document.querySelectorAll('.ptab').forEach((t,i)=>t.classList.toggle('act',['posts','images','edit'][i]===tab));
+  const ptb=$('profile-tab-body');if(ptb)ptb.innerHTML=buildProfileTab(sess,DBMMS.getUserPosts(sess.uid));
+}
+function profileLogout(){DBMMS.setSession(null);notif('Profile','Signed out! \ud83c\udf38',2500);const wb=$('wb-profile');if(wb)wb.innerHTML=buildProfileAuth();}
+function selectAvatar(e){
+  const sess=DBMMS.getSession();if(!sess)return;
+  DBMMS.updateUser(sess.uid,{avatar:e});
+  document.querySelectorAll('[id^="av-opt-"]').forEach(el=>el.style.borderColor='transparent');
+  const avOpt=$('av-opt-'+e);if(avOpt)avOpt.style.borderColor='var(--pink)';
+  const av=$('profile-av');if(av)av.textContent=e;
+}
+function saveProfileEdit(){
+  const sess=DBMMS.getSession();if(!sess)return;
+  const dname=($('edit-dname')||{}).value||'',bio=($('edit-bio')||{}).value||'',cloud=($('edit-cloud')||{}).value||'';
+  if(dname)DBMMS.updateUser(sess.uid,{displayName:dname,bio});
+  if(cloud)localStorage.setItem('aether-cloud-url',cloud);else localStorage.removeItem('aether-cloud-url');
+  notif('Profile','Profile updated! \u2601 Syncing...',2500);
+  const wb=$('wb-profile');if(wb)wb.innerHTML=buildProfileMain(DBMMS.getUser(sess.uid));
+}
+
+/* ═══ DUALSOUL ═══ */
+function buildDS(){
+  return '<div style="height:100%;display:flex;flex-direction:column;background:#0e0008;">'
+    +'<div style="display:flex;border-bottom:1px solid rgba(255,110,180,.08);flex-shrink:0;">'
+    +'<button class="ds-tab active" id="dstab-live" onclick="dsSwitchTab(\'live\')">\ud83c\udf10 Live Portfolio</button>'
+    +'<button class="ds-tab" id="dstab-shadow" onclick="dsSwitchTab(\'shadow\')">\u25d0 Shadow</button>'
+    +'<button class="ds-tab" id="dstab-nova" onclick="dsSwitchTab(\'nova\')">\u25d1 Nova</button>'
+    +'<button class="ds-tab" id="dstab-arc" onclick="dsSwitchTab(\'arc\')">\u273f Archive</button>'
+    +'<a href="https://ad2p.lovable.app" target="_blank" style="margin-left:auto;padding:0 14px;display:flex;align-items:center;font-size:11px;color:rgba(255,110,180,.5);text-decoration:none;gap:5px;border-left:1px solid rgba(255,110,180,.07);">\u2197 Open</a>'
+    +'</div>'
+    +'<div id="ds-panel-live" style="flex:1;overflow:hidden;"><iframe src="https://ad2p.lovable.app" style="width:100%;height:100%;border:none;background:#000;" title="DualSoul" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe></div>'
+    +'<div id="ds-panel-shadow" style="display:none;flex:1;overflow-y:auto;background:linear-gradient(160deg,#140006,#200010,#0c0018);">'+dsProfileHTML('shadow')+'</div>'
+    +'<div id="ds-panel-nova" style="display:none;flex:1;overflow-y:auto;background:linear-gradient(160deg,#0c0014,#180028,#0a0010);">'+dsProfileHTML('nova')+'</div>'
+    +'<div id="ds-panel-arc" style="display:none;flex:1;overflow-y:auto;padding:18px;background:#0e0008;">'
+    +'<div style="font-size:9px;letter-spacing:3px;color:rgba(255,110,180,.2);margin-bottom:14px;">\u273f MEMORY ARCHIVE</div>'
+    +'<div style="display:flex;gap:7px;flex-wrap:wrap;">'
+    +['\u273f First photograph','\u273f Built first app','\u273f Composed a song','\u273f 3AM epiphany','\u273f The bridge photo','\u273f Ocean sunrise code','\u273f DualSoul born','\u273f Two worlds merge'].map(m=>`<div style="background:rgba(255,110,180,.04);border:1px solid rgba(255,110,180,.1);border-radius:8px;padding:5px 12px;font-size:11px;color:rgba(255,200,215,.45);cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--pink)';this.style.color='#fff'" onmouseout="this.style.borderColor='rgba(255,110,180,.1)';this.style.color='rgba(255,200,215,.45)'" onclick="notif('Memory','${m.replace('\u273f ','')}...',2500)">${m}</div>`).join('')
+    +'</div></div>'
+    +'</div>';
+}
+function dsSwitchTab(tab){
+  ['live','shadow','nova','arc'].forEach(t=>{const p=document.getElementById('ds-panel-'+t),b=document.getElementById('dstab-'+t);if(p)p.style.display=t===tab?'block':'none';if(b)b.classList.toggle('active',t===tab);});
+}
+function dsProfileHTML(who){
+  const iS=who==='shadow',c=iS?'#ffb3d1':'#ff6eb4';
+  const skills=iS?[['Photography','Cinematic storytelling, film photography'],['Writing','Introspective poetry, memory logs'],['Ambience','Atmospheric music, lo-fi composition']]:[['Development','React, Next.js, TypeScript, WebGL'],['Music','Electronic production, synthesis'],['Design','UI/UX, motion design, generative art']];
+  const projs=iS?[['The Quiet Archive','A visual diary of forgotten spaces'],['Constellation Map','Memory mapped as a star field']]:[ ['AetherOS','This OS \u2014 running right now'],['DualSoul','The cinematic portfolio platform']];
+  const quote=iS?'"\u201cI capture light and call it memory.\u201d"':'"\u201cI write code like I write music \u2014 in loops and layers.\u201d"';
+  return `<div style="padding:24px;display:flex;flex-direction:column;gap:18px;"><div style="text-align:center;padding:10px 0;"><div style="font-size:9px;letter-spacing:4px;color:rgba(255,110,180,.5);">PROFILE \xb7 0${iS?1:2}</div><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:${c};letter-spacing:5px;margin-top:6px;">${iS?'SHADOW':'NOVA'}</div></div><div style="font-size:12px;line-height:1.9;color:rgba(255,200,215,.42);font-style:italic;text-align:center;font-family:'Playfair Display',serif;">${quote}</div><div>${skills.map(([n,d])=>`<div style="padding:10px 0;border-bottom:1px solid rgba(255,110,180,.05);"><div style="font-family:'Playfair Display',serif;font-size:12px;letter-spacing:1px;color:${c};">${n}</div><div style="font-size:11px;color:rgba(255,180,210,.32);margin-top:3px;">${d}</div></div>`).join('')}</div><div>${projs.map(([n,d])=>`<div style="background:rgba(255,110,180,.03);border:1px solid rgba(255,110,180,.08);border-radius:10px;padding:12px;margin-bottom:8px;"><div style="font-size:13px;color:#fff;font-weight:500;">${n}</div><div style="font-size:11px;color:rgba(255,180,210,.32);margin-top:3px;">${d}</div></div>`).join('')}</div></div>`;
+}
+
+/* ═══ TERMINAL ═══ */
+const VFS={'/':['home','etc','usr','dev'],'/home':['user'],'/home/user':['photos','projects','music','notes.txt','readme.md'],'/home/user/projects':['atheros','dualsoul','portfolio'],'/home/user/photos':['blossom.png','memories.zip'],'/home/user/music':['petal_beats.mp3','ambient_01.flac'],'/etc':['atheros.conf','hosts']};
+const FCON={'notes.txt':'"She remembered who she was and the game changed."','readme.md':'# AetherOS Blossom v4.0\nBuilt with love, code, and petals.','atheros.conf':'[system]\nversion=4.0\ntheme=blossom','hosts':'127.0.0.1 localhost'};
+let CWD='/home/user',THIST=[],THIDX=0;
+function buildTerm(){CWD='/home/user';THIST=[];THIDX=0;return `<div class="term" id="tBody"><div class="tl" style="color:var(--pink);">AetherOS Blossom Terminal v4.0 \u2014 type 'help'</div><div class="tl t-dim">user@atheros-blossom \xb7 ${new Date().toLocaleString()}</div><div class="tl"></div><div id="tOut"></div><div class="term-wrap tl"><span class="tp" id="tPr">user@blossom:${CWD}$&nbsp;</span><input class="tinput" id="termInput" onkeydown="tKey(event)" autocomplete="off" spellcheck="false"></div></div>`;}
+function tKey(e){
+  const inp=$('termInput');if(!inp)return;
+  if(e.key==='ArrowUp'){e.preventDefault();if(THIDX<THIST.length){THIDX++;inp.value=THIST[THIST.length-THIDX]||'';}}
+  if(e.key==='ArrowDown'){e.preventDefault();THIDX=Math.max(0,THIDX-1);inp.value=THIDX===0?'':THIST[THIST.length-THIDX]||'';}
+  if(e.key==='Tab'){e.preventDefault();const w=inp.value.trim().split(' ').pop();const m=(VFS[CWD]||[]).find(x=>x.startsWith(w));if(m)inp.value=inp.value.slice(0,-w.length)+m;}
+  if(e.key==='Enter'){const cmd=inp.value.trim();inp.value='';THIDX=0;if(cmd){THIST.push(cmd);tExec(cmd);}}
+}
+function tPrint(lines,col='rgba(255,210,225,.65)'){
+  const o=$('tOut');if(!o)return;
+  (Array.isArray(lines)?lines:[lines]).forEach(l=>{const d=document.createElement('div');d.className='tl';d.style.color=col;d.innerHTML=l;o.appendChild(d);});
+  const b=$('tBody');if(b)b.scrollTop=b.scrollHeight;
+  const pr=$('tPr');if(pr)pr.textContent=`user@blossom:${CWD}$ `;
+}
+function tExec(cmd){
+  const o=$('tOut');if(!o)return;
+  const ec=document.createElement('div');ec.className='tl';ec.innerHTML=`<span class="tp">user@blossom:${CWD}$</span> <span style="color:#fff;">${cmd}</span>`;o.appendChild(ec);
+  const[base,...args]=cmd.trim().split(/\s+/);
+  switch(base){
+    case 'help':tPrint(['<span style="color:var(--pink);">AetherOS Blossom Shell v4.0</span>','','  <b style="color:var(--blush);">ls</b>  list  <b style="color:var(--blush);">cd</b>  change dir  <b style="color:var(--blush);">pwd</b>  path','  <b style="color:var(--blush);">cat</b> read  <b style="color:var(--blush);">echo</b> print  <b style="color:var(--blush);">clear</b> clear  <b style="color:var(--blush);">neofetch</b>','']);break;
+    case 'ls':{const d=VFS[CWD]||[];if(!d.length){tPrint(['  (empty)']);break;}tPrint(d.map(x=>{const isD=VFS[(CWD==='/'?'':CWD)+'/'+x]!==undefined;return`  <span style="color:${isD?'var(--pink)':'rgba(255,210,225,.65)'};">${x}${isD?'/':''}</span>`;}));break;}
+    case 'pwd':tPrint([CWD]);break;
+    case 'cd':{const t=args[0];if(!t||t==='~'){CWD='/home/user';}else if(t==='..'){const p=CWD.split('/').filter(Boolean);p.pop();CWD=p.length?'/'+p.join('/'):'/';}else{const np=(CWD==='/'?'':CWD)+'/'+t;if(VFS[np]!==undefined)CWD=np;else{tPrint([`<span class="terr">cd: ${t}: No such file</span>`]);break;}}tPrint([`\u2192 ${CWD}`],'var(--pink)');break;}
+    case 'cat':{if(!args[0]){tPrint(['<span class="terr">cat: missing operand</span>']);break;}const fc=FCON[args[0]];fc?tPrint(fc.split('\n')):tPrint([`<span class="terr">cat: ${args[0]}: No such file</span>`]);break;}
+    case 'echo':tPrint([args.join(' ')]);break;
+    case 'date':tPrint([new Date().toString()]);break;
+    case 'whoami':tPrint(['<span style="color:var(--pink);">user</span>','Role: Creator \xb7 Architect of AetherOS Blossom']);break;
+    case 'clear':{const out=$('tOut');if(out)out.innerHTML='';break;}
+    case 'neofetch':tNeofetch();break;
+    default:tPrint([`<span class="terr">Command not found: ${base}</span> (type 'help')`]);
+  }
+  const b=$('tBody');if(b)b.scrollTop=b.scrollHeight;
+}
+function tNeofetch(){
+  const o=$('tOut');if(!o)return;
+  ['  _   _  ___  _   _','  /_\\ | ||_ _|| | | |','  / _ \\| |_ | || |_| |','  /_/ \\_\\|___|___| \\___/'].forEach(l=>{const d=document.createElement('div');d.className='tl';d.innerHTML=`<span style="color:var(--pink);">${l}</span>`;o.appendChild(d);});
+  [['OS','AetherOS 4.0 Blossom'],['Kernel','AetherKernel 12.4-blossom'],['Memory','\u221e GB Quantum RAM'],['Theme','Pink \xb7 White \xb7 Red'],['DBMMS','Cloud-Sync Active']].forEach(([k,v])=>{const d=document.createElement('div');d.className='tl';d.innerHTML=`  <span style="color:var(--pink);">${k}:</span> <span style="color:rgba(255,210,225,.6);">${v}</span>`;o.appendChild(d);});
+  const c=document.createElement('div');c.className='tl';c.style.marginTop='6px';c.innerHTML=['#ff2d6b','#ff6eb4','#ffb3d1','#ffd6e7','#e8003d','#c0003a'].map(x=>`<span style="color:${x};font-size:18px;">\u25cf</span>`).join(' ');o.appendChild(c);
+}
+
+/* ═══ NOTES ═══ */
+let notesVal=localStorage.getItem('ather4-notes')||'# My Notes \ud83c\udf38\n\nStart writing here...\n\n';
+function buildNotes(){return `<div class="notes-wrap"><div class="notes-tb"><span>NOTES</span><button class="ntb-btn" onclick="nIns('**','**')"><b>B</b></button><button class="ntb-btn" onclick="nIns('_','_')"><i>I</i></button><button class="ntb-btn" onclick="nIns('# ','')">H1</button><button class="ntb-btn" onclick="nIns('## ','')">H2</button><button class="ntb-btn" onclick="nIns('- ','')">List</button><div class="notes-stats" id="nStats">0 words</div></div><textarea class="narea" id="narea" oninput="nSave(this.value)" spellcheck="true">${notesVal.replace(/</g,'&lt;')}</textarea></div>`;}
+function nSave(v){notesVal=v;localStorage.setItem('ather4-notes',v);const s=$('nStats');if(s){const w=v.trim().split(/\s+/).filter(Boolean).length;s.textContent=w+' word'+(w!==1?'s':'');}}
+function nIns(b,a){const el=$('narea');if(!el)return;const s=el.selectionStart,e=el.selectionEnd,sel=el.value.substring(s,e);el.value=el.value.substring(0,s)+b+sel+a+el.value.substring(e);el.focus();el.selectionStart=s+b.length;el.selectionEnd=s+b.length+sel.length;nSave(el.value);}
+
+/* ═══ CALCULATOR ═══ */
+let cExpr='',cRes='0',cNew=false;
+function buildCalc(){
+  const rows=[['C','\xb1','%','\xf7'],['7','8','9','\xd7'],['4','5','6','\u2212'],['1','2','3','+'],['\u00a0','0','.','=']];
+  return `<div class="calc-wrap"><div class="calc-disp"><div class="calc-expr" id="cE">&nbsp;</div><div class="calc-res" id="cR">0</div></div><div class="calc-grid">${rows.flat().map(b=>{const op=['\xf7','\xd7','\u2212','+'].includes(b),fn=['C','\xb1','%'].includes(b),eq=b==='=';return `<button class="cb${op?' op':''}${fn?' fn':''}${eq?' eq':''}" onclick="cPress('${b.trim()||'0'}')">${b}</button>`;}).join('')}</div></div>`;
+}
+function cPress(b){
+  const r=$('cR'),e=$('cE');
+  if(b==='C'){cExpr='';cRes='0';cNew=false;}
+  else if(b==='='){try{const s=cExpr.replace(/\xd7/g,'*').replace(/\xf7/g,'/').replace(/\u2212/g,'-');const v=Function('"use strict";return('+s+')')();cRes=String(Math.round(v*1e12)/1e12);cExpr=cRes;cNew=true;}catch{cRes='Error';cExpr='';}}
+  else if(b==='\u232b'||b==='DEL'){if(cNew){cExpr='';cRes='0';cNew=false;}else{cExpr=cExpr.slice(0,-1)||'';cRes=cExpr||'0';}}
+  else if(b==='\xb1'){const v=-parseFloat(cRes)||0;cRes=String(v);cExpr=String(v);}
+  else if(b==='%'){const v=parseFloat(cRes)/100;cRes=String(v);cExpr=String(v);}
+  else{if(cNew&&!['\xf7','\xd7','\u2212','+'].includes(b)){cExpr=b;cNew=false;}else cExpr+=b;cRes=cExpr;}
+  if(r)r.textContent=cRes;if(e)e.textContent=cExpr||'\u00a0';
+}
+
+/* ═══ MUSIC ═══ */
+const TRACKS=[
+  {t:'Petal Reverie',a:'AetherSounds',e:'\ud83c\udf38',d:225,g:'linear-gradient(135deg,#c0003a,#ff6eb4)'},
+  {t:'Velvet Void',a:'Shadow Collective',e:'\ud83e\udd40',d:198,g:'linear-gradient(135deg,#18000a,#400018)'},
+  {t:'Blossom Bloom',a:'Nova Waves',e:'\ud83c\udf3a',d:243,g:'linear-gradient(135deg,#e8003d,#ff6eb4)'},
+  {t:'Rose Pulse',a:'Quantum Beat',e:'\ud83d\udc97',d:187,g:'linear-gradient(135deg,#ff2d6b,#c0003a)'},
+  {t:'Cherry Lane',a:'DualSoul OST',e:'\ud83c\udf52',d:267,g:'linear-gradient(135deg,#8b0030,#ff6eb4)'}
+];
+const MusicApp=(()=>{
+  let idx=0,playing=false,prog=0,iv=null,vizIv=null;
+  const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  function render(){
+    const t=TRACKS[idx];
+    return `<div class="music-wrap"><div class="music-cover${playing?' spin':''}" id="mCov" style="background:${t.g};">${t.e}</div><div class="music-title">${t.t}</div><div class="music-artist">${t.a}</div><div class="music-viz" id="mViz">${Array.from({length:18},(_,i)=>`<div class="viz-bar" id="vb${i}" style="height:${playing?Math.random()*32+4:4}px;"></div>`).join('')}</div><div style="width:100%;"><div class="music-times"><span id="mT">0:00</span><span>${fmt(t.d)}</span></div><div class="music-pbar" onclick="mSeek(event)"><div class="music-pfill" id="mFill" style="width:${prog}%;"></div></div></div><div class="music-ctrls"><div class="mctrl" onclick="MusicApp.prev()">\u23ee</div><div class="mctrl main" id="mPlayBtn" onclick="MusicApp.toggle()">${playing?'\u23f8':'\u25b6'}</div><div class="mctrl" onclick="MusicApp.next()">\u23ed</div></div><div class="music-list">${TRACKS.map((tr,i)=>`<div class="mtrack${i===idx?' act':''}" onclick="MusicApp.set(${i})"><span style="font-size:22px;">${tr.e}</span><div style="flex:1;"><div class="mtrack-name" style="color:${i===idx?'var(--pink)':'var(--tx)'};">${tr.t}</div><div class="mtrack-art">${tr.a}</div></div><div class="mtrack-dur">${fmt(tr.d)}</div></div>`).join('')}</div></div>`;
+  }
+  function startIv(){
+    clearInterval(iv);clearInterval(vizIv);const d=TRACKS[idx].d;
+    iv=setInterval(()=>{prog=Math.min(100,prog+100/d);const f=$('mFill');if(f)f.style.width=prog+'%';const mt=$('mT');const s=Math.floor(prog*d/100);if(mt)mt.textContent=fmt(s);if(prog>=100){prog=0;MusicApp.next();}},1000);
+    vizIv=setInterval(()=>{for(let i=0;i<18;i++){const b=$('vb'+i);if(b)b.style.height=(playing?Math.random()*32+4:4)+'px';}},120);
+  }
+  function reload(){const wb=$('wb-music');if(wb){wb.innerHTML=render();if(playing)startIv();}}
+  return{
+    build:render,
+    toggle(){playing=!playing;if(playing)startIv();else{clearInterval(iv);clearInterval(vizIv);for(let i=0;i<18;i++){const b=$('vb'+i);if(b)b.style.height='4px';}}const pb=$('mPlayBtn'),cov=$('mCov');if(pb)pb.textContent=playing?'\u23f8':'\u25b6';if(cov)cov.className='music-cover'+(playing?' spin':'');},
+    next(){idx=(idx+1)%TRACKS.length;prog=0;clearInterval(iv);clearInterval(vizIv);reload();},
+    prev(){idx=(idx-1+TRACKS.length)%TRACKS.length;prog=0;clearInterval(iv);clearInterval(vizIv);reload();},
+    set(i){idx=i;prog=0;clearInterval(iv);clearInterval(vizIv);reload();},
+    stop(){playing=false;clearInterval(iv);clearInterval(vizIv);}
+  };
+})();
+function mSeek(e){const bar=e.currentTarget;prog=(e.offsetX/bar.offsetWidth)*100;const f=$('mFill');if(f)f.style.width=prog+'%';}
+
+/* ═══ FILES ═══ */
+let FCWD='/home/user',FHIST=['/home/user'],FHIDX=0;
+const FICONS={photos:'\ud83d\uddbc',projects:'\ud83d\udcbc',music:'\ud83c\udfb5','notes.txt':'\ud83d\udcc4','readme.md':'\ud83d\udccb',atheros:'\u2b21',dualsoul:'\u2726',portfolio:'\ud83c\udf10','blossom.png':'\ud83c\udf38','memories.zip':'\ud83d\udddc','petal_beats.mp3':'\ud83c\udfb6','ambient_01.flac':'\ud83c\udfb6',home:'\ud83c\udfe0',etc:'\u2699',usr:'\ud83d\udcc1',dev:'\ud83d\udcbb',user:'\ud83c\udf38','atheros.conf':'\u2699',hosts:'\ud83c\udf10'};
+function buildFiles(path){
+  if(path)FCWD=path;
+  const items=VFS[FCWD]||[];
+  return `<div class="files-wrap"><div class="files-tb"><button class="files-nav-btn" ${FHIDX>0?'':'disabled'} onclick="fNav(FHIST[FHIDX-1],false)">\u2190</button><button class="files-nav-btn" onclick="fRefresh()">\u21ba</button><div style="flex:1;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${FCWD}</div><button class="files-nav-btn" onclick="fNav('/home/user',true)">\u2302</button></div><div class="files-body"><div class="files-side"><div class="fside-sec">PLACES</div>${[['\ud83c\udfe0 Home','/home/user'],['\ud83d\uddbc Photos','/home/user/photos'],['\ud83d\udcbc Projects','/home/user/projects'],['\ud83c\udfb5 Music','/home/user/music'],['\u2699 Etc','/etc'],['/ Root','/']].map(([l,p])=>`<div class="fside-item${p===FCWD?' act':''}" onclick="fNav('${p}',true)">${l}</div>`).join('')}</div><div class="fmain"><div class="fgrid">${items.map(f=>{const fp=(FCWD==='/'?'':FCWD)+'/'+f;const isD=VFS[fp]!==undefined;return`<div class="fcard" ondblclick="${isD?`fNav('${fp}',true)`:`notif('Files','Opening ${f}...',2000)`}"><div class="fcard-icon">${FICONS[f]||(isD?'\ud83d\udcc1':'\ud83d\udcc4')}</div><div class="fcard-name${isD?' fcard-dir':''}">${f}</div></div>`;}).join('')}</div></div></div></div>`;
+}
+function fNav(p,push){if(VFS[p]===undefined)return;FCWD=p;if(push){FHIST=FHIST.slice(0,FHIDX+1);FHIST.push(p);FHIDX=FHIST.length-1;}const wb=$('wb-files');if(wb)wb.innerHTML=buildFiles();}
+function fRefresh(){const wb=$('wb-files');if(wb)wb.innerHTML=buildFiles();}
+
+/* ═══ GALLERY ═══ */
+const GPHOTOS=[{e:'\ud83c\udf03',l:'Neon City Night',c:'linear-gradient(135deg,#180006,#3a0018)'},{e:'\ud83c\udf38',l:'Spring Archive',c:'linear-gradient(135deg,#3a0014,#800030)'},{e:'\ud83c\udf3a',l:'Bloom',c:'linear-gradient(135deg,#460018,#a00038)'},{e:'\ud83c\udf39',l:'Rose Garden',c:'linear-gradient(135deg,#2e000e,#700028)'},{e:'\ud83d\udc97',l:'Heartstring',c:'linear-gradient(135deg,#22000a,#580020)'},{e:'\ud83c\udf19',l:'Midnight Petal',c:'linear-gradient(135deg,#0c0008,#280014)'},{e:'\ud83c\udf52',l:'Cherry Blossom',c:'linear-gradient(135deg,#320010,#700028)'},{e:'\ud83c\udfa0',l:'Ribbon',c:'linear-gradient(135deg,#280010,#600028)'},{e:'\u2728',l:'Starfall',c:'linear-gradient(135deg,#1a000a,#440018)'},{e:'\ud83c\udf37',l:'Tulip Fields',c:'linear-gradient(135deg,#3c0016,#880030)'},{e:'\ud83e\uddb8',l:'Butterfly',c:'linear-gradient(135deg,#20000c,#500020)'},{e:'\ud83d\udc90',l:'Bouquet',c:'linear-gradient(135deg,#2c000e,#640026)'}];
+function buildGallery(){return `<div class="gallery-wrap"><div class="gallery-tb"><div class="gtab act">All</div><div class="gtab">Favourites</div><div class="gallery-count">${GPHOTOS.length} photos</div></div><div class="gallery-grid">${GPHOTOS.map((g,i)=>`<div class="gcard" onclick="openLightbox(${i})" style="background:${g.c};"><div class="gcard-inner">${g.e}</div><div class="gov">\ud83d\udd0d</div></div>`).join('')}</div></div>`;}
+function openLightbox(i){const g=GPHOTOS[i];const lb=$('lightbox');$('lb-img').style.cssText=`font-size:100px;width:300px;height:300px;border-radius:16px;background:${g.c};display:flex;align-items:center;justify-content:center;`;$('lb-img').textContent=g.e;$('lb-cap').textContent=g.l;lb.classList.add('open');}
+function closeLightbox(){$('lightbox').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox();});
+
+/* ═══ CODE EDITOR ═══ */
+const CODE_FILES={'index.tsx':'import React, { useState } from \'react\'\n\n// AetherOS Blossom Component\nconst AetherOS = () => {\n  const [theme, setTheme] = useState(\'blossom\')\n\n  return (\n    <div className="aetheros-wrapper">\n      <h1>AetherOS \ud83c\udf38</h1>\n      <p>A universe of petals and code.</p>\n    </div>\n  )\n}\n\nexport default AetherOS','styles.css':'/* AetherOS Blossom Design System v4.0 */\n:root {\n  --rose:   #ff2d6b;\n  --pink:   #ff6eb4;\n  --blush:  #ffb3d1;\n  --red:    #e8003d;\n  --bg:     #180810;\n}','dbmms.ts':'// AetherOS DBMMS v4.0\n// Local + Cloud Database Management\nexport interface User {\n  uid: string\n  username: string\n  displayName: string\n  avatar: string\n  bio: string\n  posts: string[]\n}\n\nexport class DBMMS {\n  async sync(table: string, id: string, data: any) {\n    return fetch(\'/sync\', {\n      method: \'POST\',\n      body: JSON.stringify({ table, id, data })\n    })\n  }\n}'};
+let curFile='index.tsx';
+function buildCode(){const code=CODE_FILES[curFile]||'';const lines=code.split('\n');return `<div class="code-wrap"><div class="code-tb">${Object.keys(CODE_FILES).map(f=>`<div class="ctab${f===curFile?' act':''}" onclick="switchCodeFile('${f}')">${f}</div>`).join('')}<div class="code-status">${lines.length} lines</div></div><div class="code-body"><div class="code-lines" id="cgutter">${lines.map((_,i)=>`<div class="code-ln">${i+1}</div>`).join('')}</div><textarea class="code-area" id="codeArea" oninput="codeInput()" spellcheck="false" onkeydown="codeKey(event)">${code}</textarea></div></div>`;}
+function switchCodeFile(f){curFile=f;const wb=$('wb-code');if(wb)wb.innerHTML=buildCode();}
+function codeInput(){const a=$('codeArea'),g=$('cgutter');if(!a||!g)return;CODE_FILES[curFile]=a.value;const ls=a.value.split('\n');g.innerHTML=ls.map((_,i)=>`<div class="code-ln">${i+1}</div>`).join('');}
+function codeKey(e){if(e.key==='Tab'){e.preventDefault();const a=$('codeArea'),s=a.selectionStart;a.value=a.value.substring(0,s)+'  '+a.value.substring(a.selectionEnd);a.selectionStart=a.selectionEnd=s+2;codeInput();}}
+
+/* ═══ SYSTEM MONITOR ═══ */
+const MonApp=(()=>{
+  let iv=null;const start=Date.now();let cpu=34,ram=62;const cpuH=[],ramH=[];
+  function build(){return `<div class="mon-wrap"><div class="mon-row"><div class="mon-card"><div class="mon-lbl">CPU</div><div class="mon-val" id="mCPU">${cpu}%</div><canvas class="mon-canvas" id="cpuCanvas" height="50"></canvas><div class="mon-bar-track"><div class="mon-bar-fill" id="mCPUbar" style="width:${cpu}%;background:linear-gradient(90deg,var(--rose),var(--pink));"></div></div></div><div class="mon-card"><div class="mon-lbl">MEMORY</div><div class="mon-val" id="mRAM" style="color:var(--blush);">${ram}%</div><canvas class="mon-canvas" id="ramCanvas" height="50"></canvas><div class="mon-bar-track"><div class="mon-bar-fill" id="mRAMbar" style="width:${ram}%;background:linear-gradient(90deg,var(--blush),var(--rose));"></div></div></div></div><div class="mon-card" style="margin-top:0;"><div class="mon-lbl">NETWORK &amp; UPTIME</div><div style="display:flex;gap:20px;margin-top:4px;"><div><div class="mon-val" id="mNET" style="font-size:20px;color:rgba(255,200,215,.8);">12 MB/s</div><div style="font-size:10px;color:var(--dim);letter-spacing:1px;margin-top:2px;">NETWORK</div></div><div><div class="mon-val" id="mUP" style="font-size:20px;color:rgba(255,180,210,.7);">0m 0s</div><div style="font-size:10px;color:var(--dim);letter-spacing:1px;margin-top:2px;">UPTIME</div></div></div></div><div class="mon-card"><div class="mon-lbl">PROCESSES</div><table class="proc-tbl"><thead><tr><th>PID</th><th>NAME</th><th>CPU</th><th>MEM</th><th>STATUS</th></tr></thead><tbody><tr><td>001</td><td>dualsoul</td><td class="run" id="pc1">8.2%</td><td>124MB</td><td class="run">RUNNING</td></tr><tr><td>002</td><td>blossom-shell</td><td class="run" id="pc2">1.1%</td><td>32MB</td><td class="run">RUNNING</td></tr><tr><td>003</td><td>particle-engine</td><td class="run" id="pc3">4.5%</td><td>88MB</td><td class="run">RUNNING</td></tr><tr><td>004</td><td>dbmms-cloud-sync</td><td class="slp" id="pc4">0.3%</td><td>256MB</td><td class="slp">STANDBY</td></tr><tr><td>005</td><td>blossom-ai</td><td class="run" id="pc5">6.8%</td><td>256MB</td><td class="run">RUNNING</td></tr></tbody></table></div></div>`;}
+  function drawGraph(id,hist,c1,c2){const cv=$(id);if(!cv)return;cv.width=cv.offsetWidth;const cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);if(hist.length<2)return;const w=cv.width,h=cv.height,step=w/(hist.length-1);const g=cx.createLinearGradient(0,0,w,0);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.beginPath();cx.moveTo(0,h*(1-hist[0]/100));for(let i=1;i<hist.length;i++)cx.lineTo(i*step,h*(1-hist[i]/100));cx.strokeStyle=g;cx.lineWidth=1.5;cx.stroke();cx.lineTo((hist.length-1)*step,h);cx.lineTo(0,h);cx.closePath();cx.fillStyle=c1.replace('rgb(','rgba(').replace(')',`,.1)`);cx.fill();}
+  function tickM(){cpu=Math.max(5,Math.min(92,cpu+(Math.random()-.5)*7));ram=Math.max(30,Math.min(88,ram+(Math.random()-.5)*2.5));const net=Math.round(Math.random()*40+5);cpuH.push(cpu);if(cpuH.length>30)cpuH.shift();ramH.push(ram);if(ramH.length>30)ramH.shift();const cv=$('mCPU'),cb=$('mCPUbar'),rv=$('mRAM'),rb=$('mRAMbar'),nv=$('mNET'),uv=$('mUP');if(cv)cv.textContent=Math.round(cpu)+'%';if(cb)cb.style.width=cpu+'%';if(rv)rv.textContent=Math.round(ram)+'%';if(rb)rb.style.width=ram+'%';if(nv)nv.textContent=net+' MB/s';if(uv){const s=Math.floor((Date.now()-start)/1000);uv.textContent=`${Math.floor(s/60)}m ${s%60}s`;}drawGraph('cpuCanvas',cpuH,'rgb(232,0,61)','rgb(255,110,180)');drawGraph('ramCanvas',ramH,'rgb(255,179,209)','rgb(232,0,61)');const procs=[['pc1',Math.round(cpu*.4)+'%'],['pc2',Math.round(cpu*.08)+'%'],['pc3',Math.round(cpu*.2)+'%'],['pc4','0.3%'],['pc5',Math.round(cpu*.28)+'%']];procs.forEach(([id,v])=>{const el=$(id);if(el)el.textContent=v;});}
+  return{build,start(){clearInterval(iv);iv=setInterval(tickM,1500);setTimeout(tickM,100);},stop(){clearInterval(iv);}};
+})();
+function buildMon(){return MonApp.build();}
+
+/* ═══ SETTINGS ═══ */
+let settTab='themes';
+const STOGS={particles:true,glass:true,animations:true,notifications:true};
+let dialAngle=0,dialDragging=false,dialStartY=0,dialStartAngle=0;
+function buildSett(){
+  const TABS=[['themes','\ud83c\udfa8','Themes'],['wallpaper','\ud83d\uddbc','Wallpaper'],['cloud','\u2601','Cloud'],['display','\ud83d\udda5','System'],['about','\ud83c\udf38','About']];
+  const t=THEMES[currentTheme]||THEMES.blossom;
+  let body='';
+  if(settTab==='themes'){
+    body=`<div class="sett-section">THEME PRESETS</div><div class="theme-cards">${Object.entries(THEMES).map(([key,th])=>`<div class="theme-card${currentTheme===key?' sel':''}" style="background:${th.walls[0]};" onclick="applyTheme('${key}');sReload()"><div class="theme-card-name">${th.name}</div><div class="theme-card-sub">${th.sub}</div></div>`).join('')}</div><div class="sett-section">MANUAL COLOR DIAL</div><div style="display:flex;align-items:center;gap:20px;margin-top:4px;"><div class="dial-wrap"><div class="dial" id="colorDial" onmousedown="dialStart(event)"><div class="dial-needle" id="dialNeedle" style="transform:rotate(${dialAngle}deg);"></div></div><div class="dial-val" id="dialVal">Hue: ${Math.round((dialAngle%360+360)%360)}\xb0</div><div class="dial-lbl">Drag to shift hue</div></div><div style="flex:1;"><div style="font-size:11px;color:var(--dim);line-height:2;">Drag dial to shift accent color hue.<br>Current theme: <span style="color:var(--pink);">${t.name}</span></div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">${['#ff6eb4','#ff2d6b','#c0003a','#e8003d','#ff94c8','#ffb3d1'].map(c=>`<div onclick="setDialColor('${c}')" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:2px solid transparent;transition:border .15s;" onmouseover="this.style.border='2px solid #fff'" onmouseout="this.style.border='2px solid transparent'"></div>`).join('')}</div></div></div><div class="sett-section">TOGGLES</div>${Object.entries({particles:'Particle Effects',glass:'Glassmorphism',animations:'Window Animations',notifications:'Notifications'}).map(([k,l])=>`<div class="sett-row"><div class="srow-left"><div class="srow-lbl">${l}</div></div><div class="tog${STOGS[k]?' on':''}" onclick="sTog('${k}')"></div></div>`).join('')}`;
+  }
+  else if(settTab==='wallpaper'){
+    const cur=localStorage.getItem('aether-wall-custom')||'';
+    body=`<div class="sett-section">THEME WALLPAPERS</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">${t.walls.map((w,i)=>`<div style="height:60px;border-radius:var(--r);background:${w};cursor:pointer;border:2px solid ${i===wallIdx&&!cur?'var(--pink)':'transparent'};transition:border .15s;" onclick="setWall(${i});sReload()"></div>`).join('')}</div><div class="sett-section">CUSTOM IMAGE URL</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input id="wallUrl" style="flex:1;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:8px;padding:8px 12px;font-size:12px;color:#fff;outline:none;" placeholder="https://example.com/image.jpg" value="${cur&&!cur.startsWith('data:')?cur:''}" onkeydown="if(event.key==='Enter')applyWallUrl()"><button onclick="applyWallUrl()" style="padding:0 14px;background:rgba(255,110,180,.12);border:1px solid rgba(255,110,180,.25);border-radius:8px;color:var(--pink);font-size:12px;cursor:pointer;">Apply</button></div><div class="sett-section">UPLOAD IMAGE</div><label style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,110,180,.04);border:1px dashed rgba(255,110,180,.15);border-radius:10px;cursor:pointer;" for="wallUpload"><span style="font-size:20px;">\ud83d\udcc1</span><div><div style="font-size:13px;color:rgba(255,220,235,.7);">Choose from device</div><div style="font-size:11px;color:var(--dim);margin-top:2px;">JPG, PNG, GIF, WebP</div></div><input type="file" id="wallUpload" accept="image/*" style="display:none;" onchange="applyWallFile(this)"></label>${cur?'<div style="margin-top:12px;display:flex;align-items:center;gap:10px;"><div style="font-size:11px;color:var(--dim);">Custom wallpaper active</div><button onclick="clearCustomWall()" style="padding:4px 10px;background:rgba(255,95,87,.1);border:1px solid rgba(255,95,87,.2);border-radius:6px;color:#ff5f57;font-size:11px;cursor:pointer;">Clear</button></div>':''}`;
+  }
+  else if(settTab==='cloud'){
+    const cloudUrl=localStorage.getItem('aether-cloud-url')||'';
+    body=`<div class="sett-section">DBMMS CLOUD CONFIGURATION</div><div style="background:rgba(255,110,180,.06);border:1px solid rgba(255,110,180,.15);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;line-height:1.8;color:var(--dim);">AetherOS DBMMS syncs your profile, posts, and images across devices via HTTPS.<br>Server must accept:<br>\xb7 <b style="color:#fff;">POST /sync</b> \u2014 save records<br>\xb7 <b style="color:#fff;">GET /user/:uid</b> \u2014 fetch user data on login</div><div class="sett-row"><div class="srow-left"><div class="srow-lbl">Server Endpoint</div><div class="srow-sub">Your HTTPS API base URL</div></div></div><input id="cloudEndpoint" style="width:100%;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:8px;padding:9px 12px;font-size:12px;color:#fff;outline:none;margin-bottom:12px;" placeholder="https://your-server.com/api" value="${cloudUrl}"><button onclick="saveCloudConfig()" style="width:100%;padding:10px;background:linear-gradient(135deg,var(--rose),var(--pink));border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;">Save Cloud Config</button>${cloudUrl?`<div style="margin-top:10px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--pink);">\u2601 Active: ${cloudUrl}</div>`:'<div style="margin-top:10px;font-size:11px;color:var(--dim);">No endpoint set \u2014 data saved locally only.</div>'}<div class="sett-section" style="margin-top:20px;">LOCAL DATABASE</div><div class="sett-row"><div class="srow-lbl">Clear All Local Data</div><button onclick="if(confirm('Clear ALL local data?')){localStorage.clear();notif('DBMMS','All data cleared.',2500);}" style="padding:5px 14px;background:rgba(255,95,87,.1);border:1px solid rgba(255,95,87,.2);border-radius:6px;color:#ff5f57;font-size:12px;cursor:pointer;">Clear</button></div>`;
+  }
+  else if(settTab==='display'){
+    body=`<div class="sett-section">SYSTEM INFORMATION</div>${[['Version','AetherOS 4.0 Blossom'],['Build','AETHER-BLOSSOM-PINK'],['Kernel','AetherKernel 12.4'],['Architecture','Quantum-x64'],['Memory','\u221e GB Quantum RAM'],['DBMMS','v4.0 Cloud-Sync Active']].map(([k,v])=>`<div class="sett-row"><div class="srow-lbl">${k}</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--pink);">${v}</div></div>`).join('')}`;
+  }
+  else{
+    body=`<div style="text-align:center;padding:24px 0;"><div style="font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:var(--pink);text-shadow:0 0 40px rgba(255,110,180,.4);">AETHER<span style="color:var(--rose);">OS</span></div><div style="font-size:10px;letter-spacing:4px;color:rgba(255,110,180,.28);margin-top:6px;">BLOSSOM EDITION \xb7 v4.0</div><div style="display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap;"><span style="padding:4px 12px;border-radius:20px;font-size:10px;border:1px solid rgba(255,110,180,.3);color:var(--pink);">\ud83c\udf38 SYSTEM NOMINAL</span><span style="padding:4px 12px;border-radius:20px;font-size:10px;border:1px solid rgba(232,0,61,.3);color:var(--rose);">\u2601 DBMMS ACTIVE</span></div><div style="font-size:11px;color:rgba(255,180,210,.22);margin-top:24px;line-height:2.4;font-family:'Playfair Display',serif;font-style:italic;">Designed for the ones who bloom.<br>Runs on love and code.<br>Built with petals and pixels.</div></div>`;
+  }
+  return `<div class="sett-wrap"><div class="sett-nav">${TABS.map(([k,ic,l])=>`<div class="snav-item${settTab===k?' act':''}" onclick="settSwitch('${k}')"><span class="snav-icon">${ic}</span>${l}</div>`).join('')}</div><div class="sett-body">${body}</div></div>`;
+}
+function saveCloudConfig(){const url=($('cloudEndpoint')||{}).value||'';if(url)localStorage.setItem('aether-cloud-url',url);else localStorage.removeItem('aether-cloud-url');notif('Cloud',url?`\u2601 Cloud saved: ${url}`:'Cloud sync disabled.',2500);sReload();}
+function setDialColor(c){document.documentElement.style.setProperty('--c',c);localStorage.setItem('aether-accent',c);}
+function dialStart(e){dialDragging=true;dialStartY=e.clientY;dialStartAngle=dialAngle;document.addEventListener('mousemove',dialMove);document.addEventListener('mouseup',dialEnd);}
+function dialMove(e){if(!dialDragging)return;const delta=(dialStartY-e.clientY)*1.5;dialAngle=dialStartAngle+delta;const needle=$('dialNeedle');if(needle)needle.style.transform=`rotate(${dialAngle}deg)`;const dv=$('dialVal');if(dv)dv.textContent=`Hue: ${Math.round((dialAngle%360+360)%360)}\xb0`;const hue=((dialAngle%360)+360)%360;document.documentElement.style.setProperty('--c',`hsl(${hue},80%,65%)`);}
+function dialEnd(){dialDragging=false;document.removeEventListener('mousemove',dialMove);document.removeEventListener('mouseup',dialEnd);}
+function settSwitch(t){settTab=t;sReload();}
+function sTog(k){STOGS[k]=!STOGS[k];notif('Settings',`${k} ${STOGS[k]?'enabled':'disabled'}`,2000);sReload();}
+function sReload(){const wb=$('wb-settings');if(wb)wb.innerHTML=buildSett();}
+function applyWallUrl(){const inp=$('wallUrl');if(!inp||!inp.value.trim())return;const url=inp.value.trim();localStorage.setItem('aether-wall-custom',url);const w=$('wall');if(w){w.style.background='#000';w.style.backgroundImage=`url("${url}")`;w.style.backgroundSize='cover';w.style.backgroundPosition='center';}notif('Wallpaper','Custom wallpaper applied.',2000);sReload();}
+function applyWallFile(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{const dataUrl=e.target.result;localStorage.setItem('aether-wall-custom',dataUrl);const w=$('wall');if(w){w.style.background='#000';w.style.backgroundImage=`url("${dataUrl}")`;w.style.backgroundSize='cover';w.style.backgroundPosition='center';}notif('Wallpaper','Custom wallpaper applied.',2000);sReload();};reader.readAsDataURL(file);}
+function clearCustomWall(){localStorage.removeItem('aether-wall-custom');setWall(wallIdx);notif('Wallpaper','Wallpaper reset.',2000);sReload();}
+
+/* ═══ BROWSER ═══ */
+function buildBrow(){
+  return `<div class="brow-wrap"><div class="brow-bar"><button class="brow-navbtn">\u2190</button><button class="brow-navbtn">\u2192</button><button class="brow-navbtn">\u21ba</button><input style="flex:1;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:var(--r);padding:5px 14px;font-size:12px;font-family:'JetBrains Mono',monospace;color:rgba(255,180,210,.65);outline:none;transition:all .15s;" value="atheros://home" onkeydown="if(event.key==='Enter')notif('Browser','Navigating...',1500)"><span style="font-size:13px;color:var(--pink);">\ud83d\udd12</span></div><div style="flex:1;display:flex;flex-direction:column;overflow:hidden;"><div style="flex:1;overflow-y:auto;padding:24px;"><div style="text-align:center;padding:20px 0 10px;"><div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:700;letter-spacing:4px;color:var(--pink);text-shadow:0 0 40px rgba(255,110,180,.4);">AetherSearch \ud83c\udf38</div><div style="font-size:9px;letter-spacing:4px;color:var(--dim);margin-top:4px;">POWERED BY DUCKDUCKGO</div></div><div style="display:flex;max-width:520px;margin:16px auto 0;gap:8px;"><input id="searchQ" style="flex:1;background:rgba(255,110,180,.06);border:1px solid var(--b1);border-radius:26px;padding:12px 22px;font-size:14px;color:#fff;outline:none;" placeholder="Search the web..." onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()" style="padding:0 20px;background:linear-gradient(135deg,var(--rose),var(--pink));border:none;border-radius:26px;color:#fff;font-size:14px;cursor:pointer;font-weight:500;">Search</button></div><div id="search-status" style="text-align:center;font-size:11px;color:var(--dim);margin-top:8px;"></div><div id="search-results" style="max-width:680px;margin:18px auto 0;display:flex;flex-direction:column;gap:10px;"></div><div style="font-size:9px;letter-spacing:3px;color:var(--dim);text-align:center;margin:24px 0 12px;">QUICK ACCESS</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto;">${[{icon:'\ud83c\udf38',n:'Profile',u:'profile',d:'Your space'},{icon:'\u2726',n:'DualSoul',u:'https://ad2p.lovable.app',d:'Portfolio'},{icon:'\ud83d\uddbc',n:'Gallery',u:'gallery',d:'Photos'},{icon:'\ud83c\udfb5',n:'Music',u:'music',d:'Tracks'},{icon:'\ud83d\udccb',n:'Notes',u:'notes',d:'Your notes'},{icon:'\u2699',n:'Settings',u:'settings',d:'Configure'}].map(b=>`<div class="bshort" onclick="browShort('${b.u}')"><div class="bshort-icon">${b.icon}</div><div><div class="bshort-name">${b.n}</div><div class="bshort-url">${b.d}</div></div></div>`).join('')}</div></div></div></div>`;
+}
+function browShort(u){if(u.startsWith('http')){window.open(u,'_blank');return;}App.open(u);}
+async function doSearch(){
+  const q=($('searchQ')||{}).value||'';if(!q.trim())return;
+  const sr=$('search-results'),ss=$('search-status');
+  if(sr)sr.innerHTML='<div style="text-align:center;padding:20px;color:var(--dim);font-size:13px;">\ud83d\udd0d Searching...</div>';
+  try{
+    const resp=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1&t=aetheros');
+    const data=await resp.json();let html='';
+    if(data.Answer)html+=`<div style="background:rgba(255,110,180,.08);border:1px solid rgba(255,110,180,.2);border-radius:12px;padding:14px;"><div style="font-size:9px;letter-spacing:2px;color:var(--pink);margin-bottom:6px;">INSTANT ANSWER</div><div style="font-size:14px;color:#fff;">${data.Answer}</div></div>`;
+    if(data.AbstractText)html+=`<div style="background:rgba(255,110,180,.04);border:1px solid var(--b1);border-radius:12px;padding:14px;"><div style="font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:6px;">SUMMARY \xb7 ${data.AbstractSource}</div><div style="font-size:13px;color:var(--tx);line-height:1.7;">${data.AbstractText}</div>${data.AbstractURL?`<a href="${data.AbstractURL}" target="_blank" style="display:inline-block;margin-top:8px;font-size:11px;color:var(--pink);text-decoration:none;">Read more \u2197</a>`:''}</div>`;
+    if(!html)html=`<div style="text-align:center;padding:20px;color:var(--dim);"><a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" style="color:var(--pink);text-decoration:none;">\ud83d\udd17 Search "${q}" on Google</a></div>`;
+    if(ss)ss.textContent='Results via DuckDuckGo';if(sr)sr.innerHTML=html;
+  }catch(e){if(sr)sr.innerHTML=`<div style="text-align:center;padding:20px;color:var(--dim);">Network error. <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" style="color:var(--pink);">Search on Google \u2197</a></div>`;}
+}
+
+/* ═══ CALENDAR ═══ */
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function buildCal(){
+  const now=new Date(),today=now.getDate(),todayM=now.getMonth(),todayY=now.getFullYear();
+  const first=new Date(calYear,calMonth,1).getDay(),last=new Date(calYear,calMonth+1,0).getDate(),prevLast=new Date(calYear,calMonth,0).getDate();
+  const DH=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let cells=[];
+  for(let i=0;i<first;i++)cells.push({d:prevLast-first+1+i,cur:false});
+  for(let i=1;i<=last;i++){const isToday=i===today&&calMonth===todayM&&calYear===todayY;cells.push({d:i,cur:true,today:isToday});}
+  let next=1;while(cells.length<42)cells.push({d:next++,cur:false});
+  const weeks=[];for(let i=0;i<6;i++)weeks.push(cells.slice(i*7,(i+1)*7));
+  return `<div class="cal-wrap"><div class="cal-tb"><div class="cal-nav" onclick="calPrev()">\u2039</div><div class="cal-month-label">${MONS[calMonth].toUpperCase()} ${calYear}</div><div class="cal-nav" onclick="calNext()">\u203a</div><div class="cal-nav" onclick="calToday()" style="font-size:11px;width:auto;padding:0 8px;">Today</div></div><div class="cal-body"><div class="cal-dh-row">${DH.map(d=>`<div class="cal-dh">${d}</div>`).join('')}</div>${weeks.map(w=>`<div class="cal-week">${w.map(c=>`<div class="cal-cell${c.today?' today':''}${!c.cur?' other-month':''}"><span class="cal-day-num">${c.d}</span></div>`).join('')}</div>`).join('')}</div></div>`;
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}const wb=$('wb-calendar');if(wb)wb.innerHTML=buildCal();}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}const wb=$('wb-calendar');if(wb)wb.innerHTML=buildCal();}
+function calToday(){calYear=new Date().getFullYear();calMonth=new Date().getMonth();const wb=$('wb-calendar');if(wb)wb.innerHTML=buildCal();}
+
+/* ═══ STARTUP ═══ */
+function restoreUserPrefs(){
+  const st=localStorage.getItem('aether-theme')||'blossom';applyTheme(st);
+  const acc=localStorage.getItem('aether-accent');if(acc)document.documentElement.style.setProperty('--c',acc);
+}
+setTimeout(()=>notif('AetherOS','\ud83c\udf38 Weather \u2014 28\xb0C Partly Cloudy',3500),2000);
+setTimeout(()=>notif('DBMMS','\u2601 Cloud sync ready. Set endpoint in Settings \u2192 Cloud.',4000),5500);
+setTimeout(()=>notif('Blossom AI','\u2728 Online \u2014 ask me anything',3000),9000);
+setTimeout(()=>notif('AetherOS','\ud83d\udca1 Ctrl+K: Search \xb7 Right-click: Menu \xb7 Dbl-click: Open',5000),13000);
+restoreUserPrefs();
+</script>
+</body>
+</html>
